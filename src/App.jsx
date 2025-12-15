@@ -1,12 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setRadarOnline, setRadarOffline, resetSession } from "./store/features/sessionSlice.js";
-import { resetCompanyData } from "./store/features/companySlice.js";
-import { resetJobData } from "./store/features/jobSlice.js";
-import { resetResumeData } from "./store/features/resumeSlice.js";
-import { resetAllAdditionalDocs } from "./store/features/additionalDocsSlice.js";
 import axios from "axios";
 
+import SplashScreen from "./components/SplashScreen/SplashScreen.jsx";
 import HistorySection from "./sections/HistorySection/HistorySection.jsx";
 import ResumeSection from "./sections/ResumeSection/ResumeSection.jsx";
 import ApplySection from "./sections/ApplySection/ApplySection.jsx";
@@ -19,6 +16,7 @@ function App() {
 
 	const dispatch = useDispatch();
   	const deployment = useSelector((state) => state.session.deployment);
+	const [splashComplete, setSplashComplete] = useState(false);
 
 	const checkServerStatus = async () => {
 		try {
@@ -30,26 +28,42 @@ function App() {
 			}
 		} catch (Exception) {
 			dispatch(setRadarOffline("Client side error: "+Exception));
-			console.error("Server ping failed:", error);
+			console.error("Server ping failed:", Exception);
 		}
 	}
 
   	useEffect(() => {
-    	checkServerStatus();
-		const intervalId = setInterval(checkServerStatus, 14 * 60 * 1000);
-		return () => clearInterval(intervalId);
-  	}, [deployment]);
+		if (splashComplete) {
+			checkServerStatus();
+			const intervalId = setInterval(checkServerStatus, 14 * 60 * 1000);
+			return () => clearInterval(intervalId);
+		}
+  	}, [deployment, splashComplete]);
+
+	const [splashRemoved, setSplashRemoved] = useState(false);
+
+	const handleSplashComplete = () => {
+		setSplashComplete(true);
+		setTimeout(() => {
+			setSplashRemoved(true);
+		}, 500);
+	}
 
 	return (
-		<div>
-			<IntroductionSection/>
-			<HistorySection/>
-			<ResumeSection/>
-			<JDSection/>
-			&nbsp;
-			&nbsp;
-			<ApplySection/>
-		</div>
+		<>
+			<div>
+				<IntroductionSection/>
+				<HistorySection/>
+				<ResumeSection/>
+				<JDSection/>
+				&nbsp;
+				&nbsp;
+				<ApplySection/>
+			</div>
+			{!splashRemoved && (
+				<SplashScreen onLoadComplete={handleSplashComplete} />
+			)}
+		</>
 	);
 }
 
