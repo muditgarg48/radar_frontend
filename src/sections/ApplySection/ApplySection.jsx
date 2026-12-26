@@ -7,6 +7,8 @@ import ErrorLogo from "../../components/ErrorLogo/ErrorLogo.jsx";
 import NotFoundLogo from "../../components/NotFoundLogo/NotFoundLogo.jsx";
 import { statusInitialising } from "../../store/features/sessionSlice.js";
 import serverOnline from "../../tools/serverOnline";
+import SectionHeading from "../../components/SectionHeading/SectionHeading.jsx";
+import FilterChips from "../../components/FilterChips/FilterChips.jsx";
 
 export default function ApplySection() {
 
@@ -15,7 +17,7 @@ export default function ApplySection() {
 
     const [applyData, setApplyData] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
-    const [filteredCompanies, setFilteredCompanies] = useState(applyData);
+    const [picked, setPicked] = useState([]); // category chips switched on; none means all
     const logo_link = "https://cdn.brandfetch.io/";
 
     useEffect(() => {
@@ -27,7 +29,6 @@ export default function ApplySection() {
             if (response.ok) {
                 const result = await response.json();
                 setApplyData(result);
-                setFilteredCompanies(result);
                 dispatch(setLoadingApplyData(false));
             }
         };
@@ -59,75 +60,34 @@ export default function ApplySection() {
         setSearchQuery(event.target.value);
     }
 
-    const filterCompanies = (query) => {
-        if (!applyData) {
-            return;
-        }
-        query = query.toLowerCase();
-        const filtered = applyData.map(category => {
-            const filteredCompanies = category.data.filter(company => 
-                company.name.toLowerCase().includes(query) ||
-                company.portal_link.toLowerCase().includes(query) ||
-                company.domain.toLowerCase().includes(query)
-            );
-            if (filteredCompanies.length > 0 || category.category.toLowerCase().includes(query)) {
-                return {
-                    ...category,
-                    data: filteredCompanies.length > 0 ? filteredCompanies : category.data
-                };
-            }
-            return null;
-        }).filter(Boolean);
-        setFilteredCompanies(filtered);
-    };
-
-    useEffect(() => {
-        filterCompanies(searchQuery);
-    }, [searchQuery]);
+    // search narrows each category (a category-name match keeps all of it); chips then pick categories
+    const query = searchQuery.trim().toLowerCase();
+    const matched = (applyData || []).map((category) => ({
+        ...category,
+        data: category.category.toLowerCase().includes(query) ? category.data : category.data.filter((company) =>
+            company.name.toLowerCase().includes(query) ||
+            company.portal_link.toLowerCase().includes(query) ||
+            company.domain.toLowerCase().includes(query)
+        ),
+    }));
+    const shown = matched.filter((category) => picked.length === 0 || picked.includes(category.category));
+    const companies = [...new Map(shown.flatMap((category) => category.data).map((c) => [c.portal_link, c])).values()];
 
     function SingleCompany(company) {
         company = company.company
         return (
             <a className="apply-button" href={company.portal_link} target="_blank" rel="noopener noreferrer">
-                <img className="company-logo" src={`${logo_link}${company.domain}?c=${logoClientId}`} alt={company.name}/>
-                <div className="company-name">{company.name}</div>
+                <img className="company-logo" src={`${logo_link}${company.domain}?c=${logoClientId}`} alt="" loading="lazy"/>
+                <span className="company-name">{company.name}</span>
+                <span className="apply-arrow" aria-hidden="true">↗</span>
             </a>
         );
     }
 
-    function SingleCategory(category) {
-        category = category.category;
-        return (
-            <div className="apply-category">
-                <h2 className="category-name">{category.category}</h2>
-                <div className="company-list">
-                {
-                    category.data.map((company, i) => (
-                        <SingleCompany 
-                            company={company} 
-                            key={i}
-                        />
-                    ))
-                }
-                </div>
-            </div>  
-        );
-    }
-
-    function displayData(data) {
-        return (
-            data.map((item, index) => (
-                <SingleCategory 
-                    key={index} 
-                    category={item} 
-                />
-            ))
-        );
-    }
 
     return (     
-        <div id="apply-section">
-            <h2 className="section-heading">APPLY DIRECTLY THROUGH THEIR PORTAL</h2>
+        <section id="apply-section" className="section">
+            <SectionHeading sectionId="apply-section">Apply at the source</SectionHeading>
             <p className="section-description">
                 In today's hyper-competitive job market, timing is critical. By the time roles appear on mainstream platforms like LinkedIn or Glassdoor, they often receive hundreds of applications within hours. To help you stay ahead, this section provides direct links to company career portals, allowing you to apply before positions are widely advertised.
             </p>
@@ -137,22 +97,35 @@ export default function ApplySection() {
                     While researching, I explored whether any public APIs could centralize these opportunities. However, their lack explains why universal job boards remain dominant. They fill a gap that technical limitations create. For completeness, I've also included traditional platforms, but direct applications remain the gold standard for early access.
                 </em>
             </div>
-            <h3>GOOD LUCK!!</h3>
             <Loading loading={loadingApplyData} message="Loading the Portal List"/>
             {applyData && <>
-                <input
-                    type="text"
-                    placeholder="Search company ..."
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                    id="search-company"
+                <label className="search-field apply-search">
+                    <span className="visually-hidden">Search portals</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                    <input
+                        type="search"
+                        placeholder="Search company, domain, category…"
+                        value={searchQuery}
+                        onChange={handleSearchChange}
+                        id="search-company"
+                    />
+                </label>
+                <FilterChips
+                    className="apply-chips"
+                    label="Filter by category"
+                    picked={picked}
+                    onChange={setPicked}
+                    options={matched.filter((c) => c.data.length > 0 || picked.includes(c.category)).map((c) => ({
+                        value: c.category,
+                        label: c.category.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase()), // the data is upper case
+                        hint: c.data.length,
+                    }))}
                 />
-                { searchQuery == "" ?
-                    displayData(applyData) :
-                    displayData(filteredCompanies)
-                }
+                <div className="company-list">
+                    {companies.map((company) => <SingleCompany company={company} key={company.portal_link}/>)}
+                </div>
             </>}
-            {filteredCompanies && filteredCompanies.length == 0 &&
+            {applyData && companies.length == 0 &&
                 <NotFoundLogo
                     notfoundMessage="I'm afraid that organisation's portal data doesn't exist in our database"
                 />
@@ -162,6 +135,7 @@ export default function ApplySection() {
                     errorMessage="There's something wrong with the server."
                 />
             }
-        </div>
+            <p id="apply-good-luck">Good luck!</p>
+        </section>
     );
 }

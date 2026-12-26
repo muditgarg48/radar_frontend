@@ -16,12 +16,6 @@ const additionalDocsSlice = createSlice({
   	name: 'additionalDocs',
   	initialState,
   	reducers: {
-        setCoverLetter: (state, action) => {
-            state.coverLetter = action.payload;
-        },
-        setCoverLetterImprovements: (state, action) => {
-            state.coverLetterImprovements = action.payload;
-        },
         setCoverLetterContext: (state, action) => {
             state.coverLetterContext = action.payload;
         },
@@ -39,12 +33,6 @@ const additionalDocsSlice = createSlice({
             state.loadingCoverLetter = null;
         },
 
-        setAdditionalMessage: (state, action) => {
-            state.additionalMessage = action.payload;
-        },
-        setAdditionalMessageImprovements: (state, action) => {
-            state.additionalMessageImprovements = action.payload;
-        },
         setAdditionalMessageContext: (state, action) => {
             state.additionalMessageContext = action.payload;
         },
@@ -66,15 +54,11 @@ const additionalDocsSlice = createSlice({
 });
 
 export const { 
-    setCoverLetter, 
-    setCoverLetterImprovements, 
     setCoverLetterContext,
     setCoverLetterDetails, 
     setLoadingCoverLetter,
     resetCoverLetter,
     
-    setAdditionalMessage,
-    setAdditionalMessageImprovements,
     setAdditionalMessageDetails,
     setAdditionalMessageContext,
     setLoadingAdditionalMessage,

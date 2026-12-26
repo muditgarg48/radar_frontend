@@ -1,274 +1,78 @@
 import React, { useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { setResumeAlignmentScore } from "../../store/features/resumeSlice.js";
-import geminiIcon from '../../assets/gemini.svg';
+import { useSelector } from "react-redux";
 
 import "./JobDetailsSection.css";
-import Loading from "../../components/Loading/Loading.jsx";
-import CompanyLogo from "../../components/CompanyLogo/CompanyLogo.jsx";
+import clean from "../../tools/clean.js";
 
+// The job details tab of the analysis, as labelled rows of plain, dot-separated lines. With a resume,
+// words it already contains are ticked and counted. The three keyword rows fold away from their label.
 export default function JobDetailsSection () {
 
-    const dispatch = useDispatch();
-    const { deployment, processingJobDescription } = useSelector((state) => state.session);
-    const { jobTitle, jobDescription, jdKeywords, jdKeyNotes, benefits, sponsorship, experienceLevel, salaryBracket, teamName, location, specialRequirements } = useSelector((state) => state.job);
-    const { companyName } = useSelector((state) => state.company);
-    const { resumeText, resumeAlignmentScore } = useSelector((state) => state.resume);
-    const [loadingResumeAlignmentScore, setLoadingResumeAlignmentScore] = useState(false);
+    const { jdKeywords, jdKeyNotes, benefits } = useSelector((state) => state.job);
+    const { resumeText } = useSelector((state) => state.resume);
+    const [folded, setFolded] = useState([]);
 
-    async function calculateResumeAlignmentScore () {
-        setLoadingResumeAlignmentScore(true);
-        const formData = new FormData();
-        formData.append('resume', resumeText);
-        formData.append('jd', jobDescription);
-        formData.append('company', companyName);
-        formData.append('position', jobTitle);
-        const response = await fetch(deployment+"/get-resume-alignment-score", {
-            method: "POST",
-            body: formData,
-        });
-        if (response.ok) {
-            const result = await response.json();
-            dispatch(setResumeAlignmentScore(result.alignment_score));
-        } else {
-            alert("Failed to get resume alignment score. "+response.text().error);
-        }
-        setLoadingResumeAlignmentScore(false);
-    }
+    const inResume = (word) => Boolean(resumeText) && resumeText.toLowerCase().includes(word.toLowerCase());
 
-    const ResumeAlignment = () => {
-        if(loadingResumeAlignmentScore) {
-            return (
-                <div id="loading-resume-alignment-score">
-                    <Loading loading={loadingResumeAlignmentScore} message="Calculating resume alignment score..."/>
-                </div>
-            );
-        }
-        if (!jobDescription || processingJobDescription) {return null;}
-        if (!resumeText) {
-            return (
-                <div className="section-footnote"><em>
-                    <a href="#resume-section">Add resume</a> to get resume alignment score.
-                </em></div>
-            );
-        } else if (!resumeAlignmentScore) {
-            return (
-                <button id="calculate-resume-alignment-score"
-                    style={{margin: "1% 0"}}
-                    onClick={calculateResumeAlignmentScore}
-                >
-                    <img src={geminiIcon} alt="Calculate Resume Alignment Score" width="20px" height="25px"/>
-                    &nbsp;
-                    &nbsp;
-                    <span>Calculate Resume Alignment Score</span>
-                </button>
-            );
-        }
-        if (resumeAlignmentScore) {
-            return (
-                <div id="resume-alignment-score">
-                    Alignment Score:
-                    <b className={
-                        resumeAlignmentScore >= 80? "A alignment-score":
-                        resumeAlignmentScore < 80 && resumeAlignmentScore >= 60? "B alignment-score":
-                        resumeAlignmentScore < 60 && resumeAlignmentScore >= 40? "C alignment-score":
-                        resumeAlignmentScore < 40 && resumeAlignmentScore >= 20? "D alignment-score":
-                        "F alignment-score"
-                        }>
-                        {resumeAlignmentScore}%
-                    </b>
-                </div>
-            );
-        }
-    }
+    // the model repeats things across lists (benefits as notes and as keywords); each shows once, in its own row
+    const notIn = (list) => (item) => !list.some((other) => other.toLowerCase() === item.toLowerCase());
+    const perks = clean(benefits);
+    const notes = clean(jdKeyNotes).filter(notIn(perks));
+    const hardSkills = clean(jdKeywords?.hard_skills);
+    const softSkills = clean(jdKeywords?.soft_skills);
+    const otherKeywords = clean(jdKeywords?.other_keywords).filter(notIn([...perks, ...notes]));
 
-    const JHeader = () => {
-        if (!jobTitle || !companyName) {return null;}
-        return (
-            <div id="jd-header">
-                <div id="jd-within-header-title">
-                    <CompanyLogo/>
-                    &nbsp;
-                    &nbsp;
-                    <div>
-                        {jobTitle && <div id="jd-title">{jobTitle}</div>}
-                        {companyName && <div id="jd-company">{companyName}</div>}
-                    </div>
-                </div>
-                <ResumeAlignment/>
-            </div>
-        );
-    }
+    const keywords = [...hardSkills, ...softSkills, ...otherKeywords];
+    const covered = keywords.filter(inResume).length;
 
-    const JSubHeader = () => {
-        if (!companyName) {return null;}
-        return (
-            <>
-                <div id="jd-subheader">
-                    {teamName && <div id="jd-team-name">
-                        <span>👥</span>
-                        &nbsp;
-                        &nbsp;
-                        <span>{teamName}</span>
-                    </div>}
-                    {salaryBracket && <div id="jd-salary-bracket">
-                        <span>🤑</span>
-                        &nbsp;
-                        &nbsp;
-                        <div>
-                            {salaryBracket.map((salary, index) => {
-                                return (
-                                    <div key={index}>
-                                        {salary}
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    </div>}
-                    {experienceLevel && <div id="jd-experience-level">
-                        <span>🏢</span>
-                        &nbsp;
-                        &nbsp;
-                        <div>
-                            {experienceLevel.map((experience, index) => {
-                                return (
-                                    <div key={index}>
-                                        {experience}
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    </div>}
-                    {sponsorship && <div id="jd-sponsorship">
-                        Visa Sponsorship: {sponsorship? "✅" : "❌"}
-                    </div>}
-                    {location && <div id="jd-location">
-                        <span>📌</span>
-                        &nbsp;
-                        &nbsp;
-                        <div>
-                            {location.map((location, index) => {
-                                return (
-                                    <div key={index}>
-                                        {location}
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    </div>}
-                </div>
-                &nbsp;
-                {specialRequirements && <div id="jd-special-requirements">
-                    <div id="jd-special-requirements-heading">⚠️  SPECIAL REQUIREMENTS</div>
-                    <ul>
-                    {
-                        specialRequirements.map((benefit, index) => {
-                            return (<li key={index}>{benefit}</li>)
-                        })
-                    }
-                    </ul>
-                </div>}
-            </>
-        );
-    }
+    const Line = ({ words, marked = true }) => (
+        <ul className="jd-line">
+            {words.map((word) => <li key={word} className={marked && inResume(word) ? "present" : ""}>{word}</li>)}
+        </ul>
+    );
 
-    function checkResumeForKeyword (word) {
-        if (!resumeText) {return false;}
-        return resumeText.toLowerCase().includes(word.toLowerCase());
-    }
+    // [label, items, ticked against the resume and foldable]
+    const rows = [
+        ["Must-have skills", hardSkills, true],
+        ["Soft skills", softSkills, true],
+        ["Also mention", otherKeywords, true],
+        ["Benefits", perks, false],
+        ["Worth noting", notes, false],
+    ].filter(([, items]) => items.length > 0);
 
-    const JKeywords = () => {
-        if (!jdKeywords) {return null;}
-        const hardSkills = jdKeywords["hard_skills"];
-        const softSkills = jdKeywords["soft_skills"];
-        const otherKeywords = jdKeywords["other_keywords"];
-        return (
-            <div>
-                <div id="jd-keywords-section">
-                    <div className="jd-keywords-subsection-heading">HARD SKILLS</div>
-                    <ul id="jd-keywords-hard-skills">
-                    {
-                        hardSkills.map((word, index) => {
-                            if (word.length == 0) {return null;}
-                            return (
-                                <li className={checkResumeForKeyword(word) ? "jd-keyword keyword-present" : "jd-keyword"} key={index}>
-                                    {word}
-                                </li>
-                            )
-                        })
-                    }
-                    </ul>
-                    <div className="jd-keywords-subsection-heading">SOFT SKILLS</div>
-                    <ul id="jd-keywords-soft-skills">
-                    {
-                        softSkills.map((word, index) => {
-                            if (word.length == 0) {return null;}
-                            return (
-                                <li className={checkResumeForKeyword(word) ? "jd-keyword keyword-present" : "jd-keyword"} key={index}>
-                                    {word}
-                                </li>
-                            )
-                        })
-                    }
-                    </ul>
-                    <div className="jd-keywords-subsection-heading">OTHER KEYWORDS</div>
-                    <ul id="jd-keywords-others">
-                    {
-                        otherKeywords.map((word, index) => {
-                            if (word.length == 0) {return null;}
-                            return (
-                                <li className={checkResumeForKeyword(word) ? "jd-keyword keyword-present" : "jd-keyword"} key={index}>
-                                    {word}
-                                </li>
-                            )
-                        })
-                    }
-                    </ul>
-                </div>
-                <div className="section-footnote">
-                    {resumeText? 
-                        <em><span className="jd-keyword keyword-present">Green</span> indicate that the keyword was found in your resume.</em>:
-                        <em><a href="#resume-section">Add resume</a> to highlight which keywords are in your resume.</em>
-                    }
-                </div> 
-                &nbsp;
-            </div>
-        );
-    }
+    const toggle = (label) => setFolded(folded.includes(label) ? folded.filter((l) => l !== label) : [...folded, label]);
 
-    const JNotes = () => {
-        if (!jdKeyNotes) {return null;}
-        return (
-            <div>
-                {benefits && <div id="jd-benefits">
-                    <h3>💪  Key Benefits</h3>
-                    <ul>
-                    {
-                        benefits.map((benefit, index) => {
-                            return (<li key={index}>{benefit}</li>)
-                        })
-                    }
-                    </ul>
-                </div>}
-                <h3>📝  Note:</h3>
-                <ul id="jd-note">
-                {
-                    jdKeyNotes.map((note, index) => {
-                        return (<li key={index}>{note}</li>)
-                    })
-                }
-                </ul>
-            </div>
-        );
-    }
-    
     return (
-        <div id="job-section">
-            <Loading loading={processingJobDescription} message="Processing the Job Description"/>
-            <JHeader/>
-            <JSubHeader/>
-            <JKeywords/>
-            <JNotes/>
+        <div id="job-details">
+            {resumeText && keywords.length > 0 && <div id="jd-coverage">
+                <span>Your resume already has <b className={covered ? "" : "none"}>{covered}</b> of the {keywords.length} keywords</span>
+                <span id="jd-coverage-bar"><span style={{ width: `${(covered / keywords.length) * 100}%` }}/></span>
+            </div>}
+            <dl id="jd-rows">
+                {rows.map(([label, items, keyword]) => {
+                    const open = !folded.includes(label);
+                    const id = `jd-row-${label.replace(/\W+/g, "-").toLowerCase()}`;
+                    return (
+                        <React.Fragment key={label}>
+                            <dt className="fact-label">
+                                {keyword
+                                    ? <button className="jd-fold" aria-expanded={open} aria-controls={id} onClick={() => toggle(label)}>
+                                        {label}
+                                        <span className="jd-fold-count">
+                                            {resumeText ? `${items.filter(inResume).length}/${items.length}` : items.length}
+                                        </span>
+                                        <span className="jd-fold-chevron" aria-hidden="true"/>
+                                    </button>
+                                    : label}
+                            </dt>
+                            <dd id={id}>{open && <Line words={items} marked={keyword}/>}</dd>
+                        </React.Fragment>
+                    );
+                })}
+            </dl>
+            {!resumeText && <p id="jd-hint">
+                Pair with <a href="#resume-section">1A Resume</a> to see which of these your resume already has.
+            </p>}
         </div>
     );
 }

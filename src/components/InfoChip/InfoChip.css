@@ -1,0 +1,8 @@
+/* a single fact: label over value. Parents lay several out on a grid. */
+.info-chip {
+    padding: 4px 0;
+}
+
+.info-chip-value {
+    font-weight: 400;
+}

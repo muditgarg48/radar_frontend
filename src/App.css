@@ -1,106 +1,606 @@
 :root {
+    /* RaDAR palette, carried over from v1 */
     --background-color: #FFFFE5;
     --text-color: #2E1F27;
     --button-color: #9EB7E5;
+    /* glows: periwinkle leaning violet, which fades into butter cleanly where plain periwinkle turns grey-green */
+    --glow: 160, 160, 238;
     --button-text-color: #0A100D;
     --soft-warning-color: #FF9F1C;
     --hard-warning-color: #D19C1D;
     --error-color: #C03221;
     --success-color: #1C7C54;
+
+    /* derived from the palette */
+    --surface: #FFFFF6;
+    --muted-text: #6E6268;
+    --rule: rgba(46, 31, 39, 0.13);
+    --rule-strong: rgba(46, 31, 39, 0.28);
+    --button-hover: #8AA7DE;
+    --accent-ink: #3E5E9E;          /* periwinkle dark enough for links and focus on butter */
+    --accent-soft: #E6ECF6;
+    --success-soft: #E0EFDF;
+    --warning-soft: #FFF0D6;
+    --warning-ink: #8F5B00;
+    --error-soft: #F8E1DA;
+
     --font: "Kanit", sans-serif;
     --heading-font: "Righteous", sans-serif;
+
     --border-radius: 20px;
     --button-border-radius: 15px;
+    --pill-radius: 999px;
 }
 
-* {
-    font-family: var(--font);
-    color: var(--text-color);
+*, *::before, *::after {
+    box-sizing: border-box;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
+/* scrollbars: a soft aubergine thumb on the butter page, inherited by every scroller */
+html {
+    scrollbar-color: rgba(46, 31, 39, 0.28) transparent;
+}
+
+/* Safari reads these instead (browsers that support scrollbar-color ignore them) */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(46, 31, 39, 0.28);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 12px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(46, 31, 39, 0.45);
+}
+
+body {
+    margin: 0;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--font);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select {
+    font: inherit;
+    color: inherit;
+}
+
+strong, b {
+    font-weight: 500;
+}
+
+a {
+    color: var(--accent-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+h1, h2, h3, h4, h5 {
+    line-height: 1.2;
+    font-weight: 500;
+    text-wrap: balance;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--button-color);
+}
+
+/* buttons: v1 periwinkle, flattened */
 
 button {
-    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
     border-radius: var(--button-border-radius);
-    padding: 10px 20px;
+    padding: 9px 20px;
     background-color: var(--button-color);
     color: var(--button-text-color);
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
+    font-weight: 400;
     cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+button:hover:not(:disabled) {
+    background-color: var(--button-hover);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
 }
 
 button:disabled {
     cursor: not-allowed;
+    opacity: 0.45;
 }
 
-body {
-    margin: 3%;
-    background-color: var(--background-color);
+.button-secondary {
+    background-color: transparent;
+    border-color: var(--rule-strong);
+}
+
+.button-secondary:hover:not(:disabled) {
+    background-color: rgba(46, 31, 39, 0.05);
+}
+
+.button-danger {
+    background-color: transparent;
+    color: var(--error-color);
+    padding-inline: 12px;
+}
+
+.button-danger:hover:not(:disabled) {
+    background-color: var(--error-soft);
+}
+
+/* a quiet text action, for secondary things like "upload a different file" */
+.link-button {
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.link-button:hover:not(:disabled) {
+    background: none;
+    color: var(--text-color);
+}
+
+/* glows: shapeless light behind an element. A small core blurred far wider than itself fades out
+   with no rim or edge. --glow-inset sizes the core (keep it small), --glow-blur spreads it.
+   Hover only turns the light up. Clipping containers need ~3x the blur of overflow-clip-margin. */
+.glow-light {
+    position: relative;
+    isolation: isolate;
+}
+
+.glow-light::before {
+    content: "";
+    position: absolute;
+    inset: var(--glow-inset, 34% 14px);
+    z-index: -1;
+    border-radius: 50%;
+    /* periwinkle core, lilac rim: fading periwinkle straight into butter passes through grey, lilac does not */
+    background: radial-gradient(closest-side, rgb(132, 132, 236), rgb(196, 150, 232));
+    filter: blur(var(--glow-blur, 15px));
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.glow-light::before {
+    opacity: 0.7;
+}
+
+.glow-light:hover::before,
+.glow-light:focus-visible::before {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+/* a pressable without a box: the round icon says "press me", the label stays plain text */
+.icon-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--text-color);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.icon-action:hover:not(:disabled) {
+    background: none;
+}
+
+.icon-action-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 1.15rem;
+    line-height: 1;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.icon-action-icon img {
+    width: 20px;
+    height: 20px;
+}
+
+.icon-action-label {
+    display: flex;
+    flex-direction: column;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s ease;
+}
+
+.icon-action-label small {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted-text);
+}
+
+.icon-action:hover:not(:disabled) .icon-action-icon,
+.icon-action:focus-visible .icon-action-icon {
+    background-color: var(--button-color);
+    color: var(--button-text-color);
+}
+
+.icon-action:hover:not(:disabled) .icon-action-label {
+    text-decoration-color: currentColor;
+}
+
+/* an arrow icon leans toward where the link takes you */
+.icon-action:hover .icon-action-external {
+    transform: translate(2px, -2px);
+}
+
+/* form fields: the one place that keeps a full boundary */
+
+textarea, input[type="text"], input[type="search"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--button-border-radius);
+    padding: 12px 16px;
+    line-height: 1.6;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+textarea {
+    resize: vertical;
+}
+
+textarea:focus, input[type="text"]:focus, input[type="search"]:focus {
+    outline: none;
+    border-color: var(--accent-ink);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+textarea::placeholder, input::placeholder {
+    color: var(--muted-text);
+}
+
+/* a search with no box: magnifier + underline that turns accent on focus */
+.search-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--rule-strong);
+    transition: border-color 0.15s;
+}
+
+.search-field:focus-within { border-color: var(--accent-ink); }
+
+.search-field svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--muted-text);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/* type selector included to outrank the boxed input[type="search"] above */
+.search-field input[type="search"],
+.search-field input[type="search"]:focus {
+    width: 100%;
+    padding: 8px 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+    font-size: 0.92rem;
+}
+
+/* page: an index, number + title on the left, content on the right */
+
+.page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px 120px;
+}
+
+.section {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: 56px;
+    padding: 56px 0 64px;
+    scroll-margin-top: 56px;
+}
+
+.section > * {
+    grid-column: 2;
+}
+
+.section > .section-heading {
+    grid-column: 1;
+    grid-row: 1 / span 30;
+    align-self: start;
+    position: sticky;
+    top: 88px;
 }
 
 .section-heading {
-    text-align: "center";
-    /* font-family: "Righteous"; */
+    margin: 0;
+    font-family: var(--heading-font);
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.1;
+}
+
+/* step number and note come from data attributes set by SectionHeading */
+.section-heading::before {
+    content: attr(data-step);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--button-color);
+}
+
+.section-heading[data-note]::after {
+    content: attr(data-note);
+    display: table; /* own line, shrink-wrapped */
+    margin-top: 12px;
+    padding: 2px 12px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--pill-radius);
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--muted-text);
+}
+
+.section-description {
+    margin: 0 0 24px;
+    max-width: 68ch;
+    font-size: 1.05rem;
+    text-wrap: pretty;
 }
 
 .section-use-cases {
-    list-style: "✅";
-    margin: 0.5% 0;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
 }
 
 .section-use-cases li {
-    padding: 0.3% 0;
+    position: relative;
+    padding: 6px 0 6px 28px;
+    border-top: 1px solid var(--rule);
 }
 
+.section-use-cases li::before {
+    content: "✓";
+    position: absolute;
+    left: 4px;
+    color: var(--success-color);
+    font-weight: 500;
+}
+
+/* note: a quiet aside, not a box */
 .section-note {
-    padding: 1%;
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
+    margin: 0 0 32px;
+    padding-left: 16px;
+    max-width: 68ch;
+    color: var(--muted-text);
+    border-left: 2px solid var(--button-color);
 }
 
-.section-footnote {
-    opacity: 70%;
-    text-align: end;
+.section-note em {
+    font-style: normal;
 }
 
 .section-subsection-heading {
-    margin: 0.5% 0;
-    font-weight: bold;
-    font-size: 90%;
+    margin: 0 0 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-text);
 }
 
 .section-footer {
-    width: 100%;
-    font-size: 75%;
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 24px;
 }
 
-/* related to tabs styling */
+/* tabs: plain words; the chosen one gets a short ink bar under it */
 
+/* many tabs scroll sideways on one row rather than wrapping into a block */
 .react-tabs__tab-list {
-    margin: 10px 0;
-    padding: 10px 0;
-    border-radius: var(--border-radius);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px 8px;
+    margin: 0 0 28px -14px;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 .react-tabs__tab {
-    display: inline-block;
     position: relative;
     list-style: none;
-    padding: 3px 10px;
+    padding: 8px 14px 12px;
+    color: var(--muted-text);
+    font-family: var(--heading-font);
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
     cursor: pointer;
-    font-weight: lighter;
+    user-select: none;
+    isolation: isolate;
+    transition: color 0.15s;
+}
+
+.react-tabs__tab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text-color);
+    transform: translateX(-50%) scaleX(0);
+    transition: transform 0.25s ease;
+}
+
+.react-tabs__tab:hover {
+    color: var(--text-color);
 }
 
 .react-tabs__tab--selected {
-    border-radius: var(--border-radius);
-    box-shadow: 1px 1px 5px 5px rgba(0, 0, 0, 0.1) inset;
-    font-weight: normal;
-    font-size: large;
+    color: var(--text-color);
 }
 
-.react-tabs__tab--disabled {
-    color: gray;
+.react-tabs__tab--selected::after {
+    transform: translateX(-50%) scaleX(1);
+}
+
+/* a ring only for keyboard focus, never after a click */
+.react-tabs__tab:focus {
+    outline: none;
+}
+
+.react-tabs__tab:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: -2px;
+    border-radius: var(--button-border-radius);
+}
+
+.react-tabs__tab--disabled,
+.react-tabs__tab--disabled:hover {
+    color: var(--muted-text);
+    opacity: 0.4;
     cursor: not-allowed;
-    text-decoration: line-through;
+}
+
+/* phones: tighter tabs; swiping replaces the scrollbar */
+@media (max-width: 640px) {
+    .react-tabs__tab-list { gap: 2px 0; margin-left: -10px; scrollbar-width: none; }
+    .react-tabs__tab { padding: 8px 10px 12px; font-size: 0.95rem; }
+}
+
+/* flow wires (SVG paths) joining 1A and 1B: solid when used, dotted when the input is missing,
+   running dashes while RaDAR works. Shared by the analyse action and the analysis' flow. */
+.flow-line {
+    fill: none;
+    stroke: var(--button-color);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.flow-line.flowing {
+    stroke-dasharray: 6 6;
+    animation: flow-dash 0.7s linear infinite;
+}
+
+.flow-line.unused {
+    stroke: var(--rule-strong);
+    stroke-dasharray: 2 6;
+}
+
+@keyframes flow-dash {
+    to { stroke-dashoffset: -12; }
+}
+
+/* placeholder line for text that is still being written; a periwinkle shimmer runs across it */
+.skeleton-line {
+    display: block;
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(90deg, rgba(46, 31, 39, 0.07) 30%, rgba(var(--glow), 0.4) 50%, rgba(46, 31, 39, 0.07) 70%) 0 0 / 300% 100%;
+    animation: skeleton-shimmer 1.6s linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-line { animation: none; }
+}
+
+/* label over value, the shared look for small facts */
+/* read by screen readers, not shown */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.fact-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-text);
+}
+
+@media (max-width: 900px) {
+    .page { padding: 0 20px 80px; }
+    .section { grid-template-columns: minmax(0, 1fr); }
+    .section > *, .section > .section-heading { grid-column: 1; grid-row: auto; position: static; }
+    .section > .section-heading { margin-bottom: 20px; }
+    /* no index column: number, title and note share one line */
+    .section-heading::before { display: inline; margin: 0 10px 0 0; font-size: inherit; }
+    .section-heading[data-note]::after { display: inline-block; margin: 0 0 0 10px; vertical-align: 0.3em; }
+    .section { padding: 40px 0 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

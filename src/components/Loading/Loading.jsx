@@ -1,18 +1,15 @@
 import React from "react";
-import HashLoader from "react-spinners/HashLoader";
 
 import './Loading.css';
 
+// A miniature of the hero radar, sweeping while work happens.
 export default function Loading({loading, message}) {
-    
+
+    if (!loading) return null;
     return (
-        <div className="loading">
-            <HashLoader
-                color="grey"
-                loading={loading}
-                size={150}
-            />
-            { loading?<p>{message}</p>:null}
+        <div className="loading" role="status">
+            <span className="loading-radar" aria-hidden="true"/>
+            <p>{message}</p>
         </div>
     );
 }

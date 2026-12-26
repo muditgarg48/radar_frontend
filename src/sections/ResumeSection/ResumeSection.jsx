@@ -5,18 +5,17 @@ import { setLoadingSummary, setLoadingResumeImprovements } from "../../store/fea
 import "./ResumeSection.css";
 import serverOnline from '../../tools/serverOnline';
 import Loading from '../../components/Loading/Loading.jsx';
-import redirectIcon from '../../assets/redirect.gif';
+import FileRow from '../../components/FileRow/FileRow.jsx';
+import SectionHeading from '../../components/SectionHeading/SectionHeading.jsx';
 
-import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
-import { Document, Page, pdfjs } from "react-pdf"; // For PDF viewer
-import "react-pdf/dist/esm/Page/AnnotationLayer.css"; // PDF viewer styles
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
+import PdfPreview from '../../components/PdfPreview/PdfPreview.jsx';
+import SwipeStage from '../../components/SwipeStage/SwipeStage.jsx';
 
 export default function ResumeSection() {
 
     const dispatch = useDispatch();
     const { deployment } = useSelector((state) => state.session);
-    const { resumeName, resumeText, resumeUrl, resumeSummary, resumeImprovements } = useSelector((state) => state.resume);
+    const { resumeText, resumeUrl, resumeSummary, resumeImprovements } = useSelector((state) => state.resume);
     const { jobTitle, jdKeywords } = useSelector((state) => state.job);
 
     const { loadingSummary, loadingResumeImprovements } = useSelector((state) => state.session);
@@ -36,6 +35,7 @@ export default function ResumeSection() {
             dispatch(setResumeText(result));
         } else {
             alert("Failed to parse resume text.");
+            dispatch(resetResumeData());
         }
     };
 
@@ -71,14 +71,6 @@ export default function ResumeSection() {
         dispatch(setLoadingResumeImprovements(false));
     };
 
-    const showResume = () => {
-        if (resumeUrl) {
-            window.open(resumeUrl, "_blank");
-        } else {
-            alert("No resume found.");
-        }
-    };
-
     const uploadResume = () => {
         dispatch(resetResumeData());
         const fileInput = document.createElement("input");
@@ -94,42 +86,23 @@ export default function ResumeSection() {
         }
     };
     
-    const ResumeUploadSection = () => {
-        if(resumeUrl) {
-            return (
-                <div id="resume-header">
-                    <div id="resume-subheader">
-                        <button disabled={!serverOnline()} onClick={updateResume}>Update Resume</button>
-                        &nbsp;
-                        &nbsp;
-                        <div id="resume-name">{resumeName}</div>
-                    </div>
-                    <button onClick={showResume} id="resume-redirect">
-                        <img src={redirectIcon} alt="Redirect to your uploaded resume" width="30px"/>
-                    </button>
-                </div>
-            );
-        } else {
-            return(
-                <div id="resume-header">
-                    <button disabled={!serverOnline()} onClick={uploadResume}>Upload Resume</button>
-                </div>
-            );
-        }
-    }
+    const privacyNote = "The contents of the resume are never stored for 100% data privacy.";
 
-    const ResumePreview = () => {
-        if (resumeUrl)  {
-            return (
-                <div id="resume-preview">
-                    <Document file={resumeUrl} >
-                        <Page pageNumber={1} renderAnnotationLayer={false} renderTextLayer={false}/>
-                    </Document>
-                </div>
-            );
-        } else {
-            return null;
+    // empty: the upload slot; reading: the same slot, busy; ready: gone, the tabs take over
+    const ResumeUploadSection = () => {
+        if (resumeUrl && resumeText) return null;
+        if (resumeUrl) {
+            return <FileRow icon="file" title="Reading your resume…" subtitle={privacyNote} busy/>;
         }
+        return (
+            <FileRow
+                icon="upload"
+                title="No file yet · PDF only, parsed for this session and never stored"
+                subtitle={serverOnline() ? `Click to upload your resume. ${privacyNote}` : "Waiting for the RaDAR server to come online…"}
+                onClick={uploadResume}
+                disabled={!serverOnline()}
+            />
+        );
     }
 
     function checkJDForKeyword (word) {
@@ -163,7 +136,6 @@ export default function ResumeSection() {
             const quantificationScore = (resumeSummary.number_of_quantified_bullet_points / (resumeSummary.number_of_quantified_bullet_points + resumeSummary.number_of_generic_bullet_points)) * 100;
             return (
                 <div id="resume-summary">
-                    <div id="resume-summary-heading">📝 SUMMARY</div>
                     <p>{resumeSummary.summary}</p>
                     <div id="resume-summary-subsection">
                         <div className="resume-summary-item">
@@ -199,13 +171,14 @@ export default function ResumeSection() {
             );
         } else if (loadingSummary) {
             return (
-                <div id="resume-summary">
-                    <Loading loading={loadingSummary} message="Summarizing resume..."/>
-                </div>
+                <Loading loading={loadingSummary} message="Reading between the lines of your resume…"/>
             );
         } else {
             return (
-                <button onClick={summarizeResume}>Summarize Resume</button>
+                <div className="resume-action">
+                    <p>Get a one-paragraph read of your resume: experience level, tone, how quantified your bullet points are, and the roles it fits.</p>
+                    <button onClick={summarizeResume}>Summarize resume</button>
+                </div>
             );
         }
     }
@@ -215,7 +188,7 @@ export default function ResumeSection() {
             return (
                 <div id="resume-improvements">
                     <div id="resume-additions">
-                        <div className="resume-improvement-heading">➕ ADDITIONS</div>
+                        <div className="resume-improvement-heading">Additions</div>
                         <ul>
                             {resumeImprovements.additions.split(";").map((addition, index) => (
                                 <li className="resume-improvement" key={index}>{addition}</li>
@@ -223,7 +196,7 @@ export default function ResumeSection() {
                         </ul>
                     </div>
                     <div id="resume-modifications">
-                        <div className="resume-improvement-heading">✏️ MODIFICATIONS</div>
+                        <div className="resume-improvement-heading">Modifications</div>
                         <ul>
                             {resumeImprovements.modifications.split(";").map((modification, index) => (
                                 <li className="resume-improvement" key={index}>{modification}</li>
@@ -231,7 +204,7 @@ export default function ResumeSection() {
                         </ul>
                     </div>
                     <div id="resume-removals">
-                        <div className="resume-improvement-heading">➖ REMOVALS</div>
+                        <div className="resume-improvement-heading">Removals</div>
                         <ul>
                             {resumeImprovements.removals.split(";").map((removal, index) => (
                                 <li className="resume-improvement" key={index}>{removal}</li>
@@ -242,20 +215,21 @@ export default function ResumeSection() {
             );
         } else if (loadingResumeImprovements) {
             return (
-                <div id="resume-improvements">
-                    <Loading loading={loadingResumeImprovements} message="Suggesting improvements..."/>
-                </div>
+                <Loading loading={loadingResumeImprovements} message="Finding what to add, modify and remove…"/>
             );
         } else {
             return (
-                <button onClick={improveResume}>Suggest Improvements</button>
+                <div className="resume-action">
+                    <p>Get concrete suggestions on what to add, modify and remove.</p>
+                    <button onClick={improveResume}>Suggest improvements</button>
+                </div>
             );
         }
     }
 
     return (
-        <div style={{minHeight: "30vh"}}>
-            <h2 className="section-heading">RESUME SECTION</h2>
+        <section id="resume-section" className="section">
+            <SectionHeading sectionId="resume-section">Resume</SectionHeading>
             <div className="section-description">
                 Your resume is your first impression in a competitive job market.
                 This section helps you: 
@@ -268,32 +242,19 @@ export default function ResumeSection() {
                     </li>
                 </ul>
             </div>
-            <div className="section-note">
-                <div className="section-subsection-heading">NOTE</div>
-                <em>
-                    The contents of the resume are never stored for 100% data privacy. 
-                </em>
-            </div>
-            <div id="resume-section">
-                <div id="resume-upload-section">
-                    <ResumePreview />
-                    <ResumeUploadSection />
-                </div>
-                {resumeUrl && <div id="resume-operations-section">
-                    <Tabs>
-                        <TabList>
-                            <Tab>Summary</Tab>
-                            <Tab>Improvements</Tab>
-                        </TabList>
-                        <TabPanel>
-                            <ResumeSummary/>
-                        </TabPanel>
-                        <TabPanel>
-                            <ResumeImprovements/> 
-                        </TabPanel>
-                    </Tabs>
-                </div>}
-            </div>
-        </div>
+            <ResumeUploadSection />
+            {resumeUrl && resumeText && <div id="resume-operations-section">
+                <SwipeStage
+                    label="Your resume"
+                    left={{ label: "Summary", content: <ResumeSummary/> }}
+                    right={{ label: "Improvements", content: <ResumeImprovements/> }}
+                >
+                    <button id="resume-replace" className="link-button" disabled={!serverOnline()} onClick={updateResume}>
+                        Upload a different resume
+                    </button>
+                    <PdfPreview file={resumeUrl}/>
+                </SwipeStage>
+            </div>}
+        </section>
     );
 }

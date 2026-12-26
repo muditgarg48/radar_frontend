@@ -1,0 +1,133 @@
+/* centre column between two glowing gutters; panels cover all three when open */
+.swipe-stage {
+    --edge: 52px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge);
+    min-height: 420px;
+    overflow: clip; /* clip, not hidden: lets a tall stage keep its edges and panel in view (see DraftPaper) */
+    overflow-clip-margin: 64px; /* room for the edge glows to fade out instead of being cut */
+    overscroll-behavior-x: none; /* a sideways trackpad swipe here must not navigate back */
+}
+
+/* with the index column beside it, the left gutter hangs into the column gap so the
+   centre lines up with the text above it instead of sitting a gutter to the right */
+@media (min-width: 901px) {
+    .swipe-stage:not(.no-left) { margin-left: calc(-1 * var(--edge)); }
+}
+
+.swipe-stage.no-left { grid-template-columns: 0 minmax(0, 1fr) var(--edge); }
+.swipe-stage.no-right { grid-template-columns: var(--edge) minmax(0, 1fr) 0; }
+
+.swipe-stage-center {
+    grid-column: 2;
+    min-width: 0;
+}
+
+/* edges: the same periwinkle glow as the section previews, turned sideways */
+.swipe-stage-edge {
+    grid-row: 1;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--accent-ink);
+    font-family: var(--heading-font);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    transition: opacity 0.25s ease;
+}
+
+.swipe-stage-edge span {
+    writing-mode: vertical-rl;
+}
+
+.edge-left {
+    grid-column: 1;
+}
+
+.edge-left span {
+    transform: rotate(180deg); /* reads bottom-up, facing the resume */
+}
+
+.edge-right {
+    grid-column: 3;
+}
+
+.swipe-stage-edge:hover:not(:disabled),
+.swipe-stage-edge:focus-visible {
+    background: none;
+    color: var(--text-color);
+}
+
+.open-left .edge-left,
+.open-right .edge-right {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* panels: solid page colour on their own side, fading out across the blurred resume */
+.swipe-stage-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    visibility: hidden;
+    outline: none;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s ease, visibility 0s 0.4s;
+}
+
+.panel-left {
+    transform: translateX(-24%);
+    background: linear-gradient(to right, var(--background-color) 58%, rgba(255, 255, 229, 0.6) 80%, rgba(255, 255, 229, 0));
+}
+
+.panel-right {
+    justify-content: flex-end;
+    transform: translateX(24%);
+    background: linear-gradient(to left, var(--background-color) 58%, rgba(255, 255, 229, 0.6) 80%, rgba(255, 255, 229, 0));
+}
+
+.open-left .panel-left,
+.open-right .panel-right {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s ease, visibility 0s;
+}
+
+.swipe-stage-panel-body {
+    width: 62%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px 24px 28px;
+    scrollbar-width: thin;
+}
+
+.panel-left .swipe-stage-panel-body { padding-left: calc(var(--edge) - 12px); }
+.panel-right .swipe-stage-panel-body { padding-right: calc(var(--edge) - 12px); }
+
+.swipe-stage-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.swipe-stage-panel-head .section-subsection-heading {
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .swipe-stage { --edge: 34px; }
+    .swipe-stage-edge { font-size: 0.85rem; }
+    .swipe-stage-panel-body { width: 88%; }
+}

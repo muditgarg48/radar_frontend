@@ -1,12 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-export const statusInitialising = "🟡 Initialising...";
-export const statusOnline = "🟢 Online";
-export const statusOffline = "🔴 Offline";
+export const statusInitialising = "Initialising...";
+export const statusOnline = "Online";
+export const statusOffline = "Offline";
 
 const initialState = {
-  	deployment: "https://radar-backend-o1yd.onrender.com",
-	// deployment: "http://localhost:4000",
+  	// deployment: "https://radar-backend-o1yd.onrender.com",
+	deployment: "http://localhost:4000",
 	serverStatus: statusInitialising,
 	applicationHistory: null,
 	logoClientId: null,
@@ -14,9 +14,8 @@ const initialState = {
 	loadingResumeImprovements: false,
 	processingJobDescription: false,
 	fetchingCompanyValues: false,
-	companyValuesVisibility: false,
-	generatingCoverLetter: false,
-	loadingApplyData: false
+	loadingApplyData: false,
+	pathsView: "inputs" // "inputs" (1A + 1B) or "analysis"; see PathsTrack
 };
 
 const sessionSlice = createSlice({
@@ -50,25 +49,18 @@ const sessionSlice = createSlice({
 		setFetchingCompanyValues: (state, action) => {
 			state.fetchingCompanyValues = action.payload;
 		},
-		showCompanyValues: (state) => {
-			state.companyValuesVisibility = true;
-		},
-		hideCompanyValues: (state) => {
-			state.companyValuesVisibility = false;
-		},
-		setGeneratingCoverLetter: (state, action) => {
-			state.generatingCoverLetter = action.payload;
-		},
 		setLoadingApplyData: (state, action) => {
 			state.loadingApplyData = action.payload;
+		},
+		setPathsView: (state, action) => {
+			state.pathsView = action.payload;
 		},
 		invalidateData: () => {
 			if(!window.confirm("Are you sure you want to clear RaDAR cookies? Note, this does not include your application history!")) return;
 			localStorage.removeItem("RADAR_CACHED_COMPANY_DOMAINS");
 			localStorage.removeItem("RADAR_CACHED_COMPANY_VALUES");
 			alert("RaDAR data cleared!")
-		},
-		resetSession: () => initialState
+		}
 	}
 });
 
@@ -81,10 +73,7 @@ export const {
     setLoadingResumeImprovements, 
     setProcessingJobDescription, 
 	setFetchingCompanyValues,
-	showCompanyValues,
-	hideCompanyValues,
-    setGeneratingCoverLetter, 
     setLoadingApplyData,
-	invalidateData,
-	resetSession } = sessionSlice.actions;
+	setPathsView,
+	invalidateData } = sessionSlice.actions;
 export default sessionSlice.reducer;

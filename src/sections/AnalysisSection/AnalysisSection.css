@@ -1,0 +1,161 @@
+/* the brief: role, company and the deal facts on the left, the match dial on the right */
+#analysis-brief {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px 40px;
+    margin-bottom: 24px;
+}
+
+#analysis-role {
+    min-width: 0;
+}
+
+#analysis-title {
+    margin: 4px 0 10px;
+    font-family: var(--heading-font);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+#analysis-company {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+#analysis-company .company-logo {
+    width: 30px;
+    height: 30px;
+}
+
+#analysis-team {
+    color: var(--muted-text);
+}
+
+/* one line of facts, dot-separated: what you'd otherwise hunt for in the posting */
+#analysis-facts {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.98rem;
+}
+
+#analysis-facts li:not(:last-child)::after {
+    content: "·";
+    margin: 0 10px;
+    color: var(--muted-text);
+}
+
+/* deal-breakers: a warning, marked by its rule rather than boxed */
+#analysis-dealbreakers {
+    margin: 0 0 28px;
+    padding-left: 16px;
+    border-left: 2px solid var(--soft-warning-color);
+}
+
+#analysis-dealbreakers .fact-label {
+    color: var(--warning-ink);
+}
+
+#analysis-dealbreakers ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+#analysis-dealbreakers li {
+    padding: 2px 0;
+    text-wrap: pretty;
+}
+
+/* loading: the brief's outline shimmering in place, with the stage RaDAR is on above it */
+#analysis-loading-stage {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 22px;
+    color: var(--accent-ink);
+}
+
+#analysis-loading-stage span:last-child {
+    animation: stage-in 0.4s ease-out;
+}
+
+@keyframes stage-in {
+    from { opacity: 0; transform: translateY(4px); }
+}
+
+.skeleton-brief {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 36px;
+}
+
+.skeleton-role {
+    flex: 1;
+    display: grid;
+    gap: 12px;
+}
+
+#analysis-loading .skeleton-title {
+    height: 36px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+}
+
+.skeleton-dial {
+    flex: none;
+    width: 112px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 9px solid rgba(46, 31, 39, 0.07);
+    border-top-color: var(--button-color);
+    animation: skeleton-spin 1.4s linear infinite;
+}
+
+@keyframes skeleton-spin {
+    to { transform: rotate(360deg); }
+}
+
+.skeleton-tabs {
+    display: flex;
+    gap: 22px;
+    margin-bottom: 28px;
+}
+
+#analysis-loading .skeleton-tabs i {
+    width: 86px;
+    height: 18px;
+}
+
+.skeleton-rows {
+    display: grid;
+    gap: 22px;
+}
+
+.skeleton-rows div {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-dial { animation: none; }
+}
+
+@media (max-width: 640px) {
+    .skeleton-brief { flex-direction: column; gap: 20px; }
+    .skeleton-dial { width: 72px; border-width: 7px; }
+    .skeleton-rows div { grid-template-columns: 1fr; gap: 8px; }
+    #analysis-brief { flex-direction: column; }
+    /* the dial lies down under the facts: ring and caption side by side */
+    #analysis-brief .match-dial { flex-direction: row; gap: 14px; text-align: left; }
+}

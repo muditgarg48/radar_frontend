@@ -1,0 +1,139 @@
+/* the trigger: bare text, no box; `--dot` (an option colour) arrives inline */
+.dropdown {
+    display: inline-flex;
+}
+
+.dropdown-button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 2px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-color);
+    font-size: inherit;
+    font-weight: 400;
+}
+
+.dropdown-button:hover:not(:disabled) {
+    background: none;
+}
+
+.dropdown-button:focus-visible {
+    outline: 2px solid var(--button-color);
+    outline-offset: 2px;
+}
+
+.dropdown-label {
+    color: var(--muted-text);
+}
+
+.dropdown-value {
+    font-weight: 500;
+}
+
+.dropdown-button .dropdown-value.has-dot {
+    color: var(--dot);
+}
+
+/* a drawn chevron: the font has no clean one */
+.dropdown-chevron {
+    align-self: center;
+    width: 6px;
+    height: 6px;
+    margin: 0 4px 0 2px;
+    border-right: 1.5px solid var(--muted-text);
+    border-bottom: 1.5px solid var(--muted-text);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.dropdown-button[aria-expanded="true"] .dropdown-chevron {
+    transform: translateY(1px) rotate(225deg);
+}
+
+.dropdown-button:hover .dropdown-chevron {
+    border-color: var(--text-color);
+}
+
+/* status-style values: a dot with a soft ring before the label */
+.has-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.has-dot::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 16%, transparent);
+}
+
+/* the menu: a page-coloured sheet floating on a soft shadow, no hard border */
+.dropdown-menu {
+    position: fixed;
+    z-index: 1000;
+    min-width: 190px;
+    max-height: min(320px, 60vh);
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: 16px;
+    background: var(--background-color);
+    box-shadow:
+        0 0 0 1px rgba(46, 31, 39, 0.06),
+        0 18px 40px -16px rgba(46, 31, 39, 0.35);
+    outline: none;
+    animation: dropdown-in 0.16s ease-out;
+}
+
+@keyframes dropdown-in {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
+.dropdown-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dropdown-option.active {
+    background: var(--accent-soft);
+}
+
+.dropdown-option[aria-selected="true"] {
+    font-weight: 500;
+}
+
+/* the chosen option is ticked; otherwise a count or hint sits on the right */
+.dropdown-option[aria-selected="true"]::after {
+    content: "✓";
+    color: var(--accent-ink);
+}
+
+.dropdown-hint {
+    margin-left: auto;
+    color: var(--muted-text);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dropdown-option[aria-selected="true"] .dropdown-hint {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dropdown-menu { animation: none; }
+}

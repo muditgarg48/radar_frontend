@@ -4,8 +4,7 @@ const initialState = {
   	companyName: null,
   	companyValues: null,
 	companyValuesLink: null,
-  	companyDomain: null,
-  	companyGlassdoorLink: null
+  	companyDomain: null
 };
 
 const companySlice = createSlice({
@@ -24,9 +23,6 @@ const companySlice = createSlice({
 		setDomain: (state, action) => {
 			state.companyDomain = action.payload;
 		},
-		setGlassdoorLink: (state, action) => {
-			state.companyGlassdoorLink = action.payload;
-		},
 		resetCompanyData: () => initialState
 	}
 });
@@ -35,7 +31,6 @@ export const {
     setCompanyName, 
     setValues, 
 	setCompanyValuesLink,
-    setDomain, 
-    setGlassdoorLink, 
+    setDomain,
     resetCompanyData } = companySlice.actions;
 export default companySlice.reducer;

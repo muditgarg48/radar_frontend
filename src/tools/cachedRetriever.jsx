@@ -33,8 +33,6 @@ export default async function cachedRetriever(cacheKey, dataKey, endpoint, paylo
         localStorage.setItem(cacheKey, JSON.stringify(cache));
         return data;
     } else {
-        console.alert("Fetching data for "+dataKey+" within "+cacheKey+" cache, got a weird response. Check console logs.");
-        console.log(response);
-        return response;
+        throw new Error("Fetching " + dataKey + " for " + cacheKey + " failed with status " + response.status);
     }
 }

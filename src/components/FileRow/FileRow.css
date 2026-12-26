@@ -1,0 +1,106 @@
+.file-row {
+    position: relative;
+    /* bleeds past the column so the hover tint has room while the icon stays on the text edge */
+    width: calc(100% + 24px);
+    margin: 0 -12px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 12px;
+    border: none;
+    border-radius: var(--button-border-radius);
+    background: transparent;
+    color: var(--text-color);
+    text-align: left;
+    overflow: hidden;
+}
+
+/* the empty slot is one big button: hover tints the whole row */
+.file-row-target {
+    cursor: pointer;
+}
+
+.file-row-target:hover:not(:disabled) {
+    background: rgba(158, 183, 229, 0.18);
+}
+
+.file-row-target:hover:not(:disabled) .file-row-icon {
+    background: var(--button-color);
+    transform: translateY(-2px);
+}
+
+.file-row-icon {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    transition: background-color 0.15s, transform 0.15s;
+}
+
+.file-row-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--text-color);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.file-row-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.file-row-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--heading-font);
+    font-size: 1.3rem;
+}
+
+.file-row-subtitle {
+    color: var(--muted-text);
+    font-weight: 300;
+}
+
+.file-row-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.file-row-actions button {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+}
+
+/* busy: a periwinkle bar runs along the bottom edge */
+.file-row.busy::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 35%;
+    background: var(--button-color);
+    animation: file-row-busy 1.2s ease-in-out infinite;
+}
+
+@keyframes file-row-busy {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(290%); }
+}
+
+@media (max-width: 640px) {
+    .file-row { flex-wrap: wrap; gap: 14px; }
+    .file-row-icon { width: 48px; height: 48px; }
+    .file-row-title { white-space: normal; font-size: 1.1rem; line-height: 1.25; }
+    .file-row-actions { width: 100%; }
+}

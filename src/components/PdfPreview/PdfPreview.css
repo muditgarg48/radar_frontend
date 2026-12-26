@@ -1,0 +1,17 @@
+/* pages stack on paper-white inside a scroll window; the window is the only frame */
+.pdf-preview {
+    max-height: 72vh;
+    overflow-y: auto;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: #fff;
+    scrollbar-width: thin;
+}
+
+.pdf-preview-page + .pdf-preview-page {
+    border-top: 1px dashed var(--rule-strong);
+}
+
+.pdf-preview-page canvas {
+    display: block;
+}

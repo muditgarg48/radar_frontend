@@ -1,130 +1,134 @@
-#job-section {
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
-    padding: 10px;
+/* labelled rows: label left, content right, separated by space rather than rules */
+#jd-rows {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 22px 28px;
+    margin: 0;
 }
 
-#jd-header {
+#jd-rows dt {
+    padding-top: 4px;
+}
+
+#jd-rows dd {
+    margin: 0;
+}
+
+/* keyword pills, used by the tracker's expanded rows */
+.jd-keyword {
+    display: inline-block;
+    padding: 2px 12px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--pill-radius);
+    font-size: 0.92rem;
+}
+
+/* a keyword row's label folds its line away; the count stays in view */
+.jd-fold {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.jd-fold:hover:not(:disabled) {
+    background: none;
+    color: var(--text-color);
+}
+
+.jd-fold-chevron {
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform 0.2s ease;
+}
+
+.jd-fold[aria-expanded="false"] .jd-fold-chevron {
+    transform: rotate(-45deg);
+}
+
+.jd-fold-count {
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--accent-ink);
+}
+
+/* everything else: one plain, dot-separated line */
+.jd-line {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.9;
+}
+
+/* the dot trails each item, so a wrapped line never starts with one */
+.jd-line li:not(:last-child)::after {
+    content: "·";
+    margin: 0 10px;
+    color: var(--muted-text);
+}
+
+.jd-line li.present {
+    color: var(--success-color);
+    font-weight: 400;
+}
+
+.jd-line li.present::before {
+    content: "✓ ";
+}
+
+/* with a resume: how much of the posting it already speaks to */
+#jd-coverage {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin: 0 0 1% 0;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 24px;
 }
 
-#jd-within-header-title {
-    flex: 1;
-}
-
-@media screen and (max-width: 1000px) {
-    #jd-header {
-        display: block;
-    }
-    #jd-within-header-title {
-        display: flex;
-        width: 100%;
-        margin: 1% 0;
-    }
-}
-
-#jd-title {
-    font-weight: bold;
-    font-size: 1.5rem;
-}
-
-#calculate-resume-alignment-score {
-    display: flex;
-    align-items: center;
-}
-
-#resume-alignment-score {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1) inset;
-    border-radius: var(--border-radius);
-    padding: 0 5%;
-}
-
-.alignment-score {
-    font-size: xx-large;
-    text-shadow: 2px 2px 0 lightgrey;
-}
-
-.A {
+#jd-coverage b {
+    font-weight: 500;
     color: var(--success-color);
 }
 
-.B {
-    color: var(--soft-warning-color);
-}
-
-.C {
-    color: var(--hard-warning-color);
-}
-
-.D {
+#jd-coverage b.none {
     color: var(--error-color);
 }
 
-.F {
-    color: var(--button-text-color);
+#jd-coverage-bar {
+    width: 180px;
+    height: 6px;
+    border-radius: var(--pill-radius);
+    background: var(--rule);
+    overflow: hidden;
 }
 
-#jd-subheader {
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
+#jd-coverage-bar span {
+    display: block;
+    height: 100%;
+    background: var(--success-color);
 }
 
-#jd-team-name, #jd-salary-bracket, #jd-experience-level, #jd-sponsorship, #jd-location {
-    padding: 10px;
-    margin: 5px;
-    font-weight: bold;
-    border: 1px solid lightgrey;
-    box-shadow: 2px 2px 1px 1px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
-    max-width: max-content;
-    max-height: max-content;
-    display: flex;
-    align-items: center;
+#jd-hint {
+    margin: 28px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted-text);
 }
 
-#jd-special-requirements {
-    padding: 1%;
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
-}
-
-#jd-benefits {
-    padding: 1%;
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
-}
-
-#jd-keywords-hard-skills, #jd-keywords-soft-skills, #jd-keywords-others {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    padding-left: 0;
-}
-
-.jd-keywords-subsection-heading, #jd-special-requirements-heading {
-    margin: 1% 0;
-    font-weight: bolder;
-    font-size: 80%;
-}
-
-.jd-keyword {
-    padding: 5px 7px;
-    margin: 5px;
-    border: 1px solid lightgrey;
-    box-shadow: 1px 1px 1px 1px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
-    max-width: max-content;
-    max-height: max-content;
-}
-
-.keyword-present {
-    background-color: var(--success-color);
-    color: white;
+@media (max-width: 640px) {
+    #jd-rows { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+    #jd-rows dd { margin-bottom: 16px; }
 }

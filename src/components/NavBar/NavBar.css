@@ -1,0 +1,86 @@
+/* no solid bar: the page colour fades out from top to bottom */
+#navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding-bottom: 20px;
+    background: linear-gradient(to bottom, var(--background-color) 45%, rgba(255, 255, 229, 0));
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* out of the way while the hero is on screen */
+#navbar.navbar-hidden {
+    transform: translateY(-100%);
+    opacity: 0;
+}
+
+#navbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+#navbar-brand {
+    font-family: var(--heading-font);
+    font-size: 1.5rem;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+#navbar-links {
+    display: flex;
+    gap: 28px;
+    flex: 1;
+}
+
+#navbar-links a {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--muted-text);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+#navbar-links a:hover {
+    color: var(--text-color);
+}
+
+.navbar-step {
+    font-family: var(--heading-font);
+    font-size: 0.8rem;
+    color: var(--accent-ink);
+}
+
+/* status: a wash of the status colour fading from right to left across the label */
+#server-status {
+    --status-color: var(--soft-warning-color);
+    padding: 3px 14px 3px 36px;
+    border-radius: 0 var(--pill-radius) var(--pill-radius) 0;
+    background: linear-gradient(to left, color-mix(in srgb, var(--status-color) 32%, transparent), transparent);
+    font-size: 0.85rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+#server-status.online { --status-color: var(--success-color); }
+#server-status.offline { --status-color: var(--error-color); }
+
+#server-status.initialising {
+    animation: status-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes status-pulse {
+    50% { opacity: 0.45; }
+}
+
+@media (max-width: 860px) {
+    #navbar-links { display: none; }
+    #navbar-inner { justify-content: space-between; padding: 0 20px; }
+}

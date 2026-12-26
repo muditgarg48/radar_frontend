@@ -1,104 +1,62 @@
 import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setLoadingCoverLetter, setCoverLetterDetails, setCoverLetterContext, resetCoverLetter } from "../../store/features/additionalDocsSlice";
-import Loading from "../../components/Loading/Loading";
+import DraftComposer from "../../components/DraftComposer/DraftComposer.jsx";
+import DraftPaper from "../../components/DraftPaper/DraftPaper.jsx";
+import generateDoc from "../../tools/generateDoc.js";
 import './CoverLetterSection.css';
 
 export default function CoverLetterSection() {
 
     const dispatch = useDispatch();
-    const { deployment } = useSelector((state) => state.session);
-    const { resumeText } = useSelector((state) => state.resume);
-    const { jobDescription, jobTitle } = useSelector((state) => state.job);
-    const { companyName } = useSelector((state) => state.company);
-    
-    const [letterContext, maintainLetterContext] = useState(null);
-
     const { coverLetter, coverLetterContext, coverLetterImprovements, loadingCoverLetter } = useSelector((state) => state.additionalDocs);
-    
+    const [letterContext, setLetterContext] = useState(coverLetterContext || "");
+    const [error, setError] = useState(null);
+
     const handleCoverLetterGeneration = async () => {
-        
+        setError(null);
         dispatch(resetCoverLetter());
         dispatch(setCoverLetterContext(letterContext));
-
-        if (resumeText === null) {
-            alert("Please upload a resume first.");
-            return;
-        } else if (jobDescription === "") {
-            alert("Please enter a job description and process it first.");
-            return;
-        } else if (jobTitle === ""  || companyName === "") {
-            alert("Please process the job description first");
-            return;
-        }
-        
         dispatch(setLoadingCoverLetter(true));
-        
-        const formData = new FormData();
-        formData.append('resume', resumeText);
-        formData.append('jd', jobDescription);
-        formData.append('position', jobTitle);
-        formData.append('company', companyName);
-        formData.append('context', coverLetterContext);
-
-        const response = await fetch(deployment+"/generate-cover-letter", {
-            method: "POST",
-            body: formData
-        });
-
-        if (response.ok) {
-            const result = await response.json();
-            dispatch(setCoverLetterDetails(result));
-        } else {
-            console.log("Error generating cover letter");
-            console.log(response.json().then(data => console.log(data.error)));
+        try {
+            dispatch(setCoverLetterDetails(await generateDoc("/generate-cover-letter", letterContext)));
+        } catch (e) {
+            setError(e.message);
         }
-
         dispatch(setLoadingCoverLetter(false));
-    }
-    
+    };
+
     return (
         <div id="cover-letter-section">
-            <div>
-                <h4>Context for your cover letter (optional)</h4>
-                <textarea
-                    rows={2}
-                    id="cover-letter-context" 
-                    placeholder="Cover letter context" 
-                    onChange={(e) => maintainLetterContext(e.target.value)}
-                />
-            </div>
-            &nbsp;
-            <button id="gen-cover-letter" onClick={handleCoverLetterGeneration}>Generate Cover Letter</button>
-            &nbsp;
-            <Loading 
-                loading={loadingCoverLetter} 
-                message={
-                    coverLetterContext?
-                    "Generating Cover Letter using JB, Resume and User context":
-                    "Generating Cover Letter using the Job Description and your resume"
-                }
+            <DraftComposer
+                id="cover-letter-context"
+                label="Anything the letter should mention?"
+                placeholder="e.g. I'm relocating to Dublin in March, or I met the hiring manager at a meetup"
+                value={letterContext}
+                onChange={setLetterContext}
+                onSubmit={handleCoverLetterGeneration}
+                busy={loadingCoverLetter}
+                hasDraft={Boolean(coverLetter)}
+                action="Write cover letter"
+                error={error}
             />
-            {coverLetter && <div id="cover-letter">
-                <p id="cover-letter-greeting">{coverLetter.greeting}</p>
-                <div id="cover-letter-body">
+            <DraftPaper
+                id="cover-letter"
+                draftKey={coverLetter && JSON.stringify(coverLetter)}
+                busy={loadingCoverLetter}
+                tips={coverLetterImprovements}
+            >
+                {coverLetter && <>
+                    <p>{coverLetter.greeting}</p>
                     <p>{coverLetter.opening_paragraph}</p>
                     <p>{coverLetter.body_paragraph}</p>
                     <p>{coverLetter.closing_paragraph}</p>
-                </div>
-                <div id="cover-letter-signature">
-                    <p>{coverLetter.sign_off}</p>
-                    <p>{coverLetter.signature}</p>
-                </div>
-            </div>}
-            {coverLetterImprovements && <div id="cover-letter-improvements">
-                <div style={{fontSize: "1.2rem", fontWeight: "bold"}}>✏️ Improvements for final version:</div>
-                <ul>
-                    {coverLetterImprovements.map((improvement, index) => {
-                    return (<li key={index}>{improvement}</li>)
-                    })}
-                </ul>
-            </div>}
+                    <div id="cover-letter-signature">
+                        <p>{coverLetter.sign_off}</p>
+                        <p>{coverLetter.signature}</p>
+                    </div>
+                </>}
+            </DraftPaper>
         </div>
     );
 }

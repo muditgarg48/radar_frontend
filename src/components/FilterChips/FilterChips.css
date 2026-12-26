@@ -1,0 +1,62 @@
+/* chips wrap onto as many rows as they need; phones show five and fold the rest behind "Show N more" */
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* the same hairline pill as the heading notes; switched on it fills with the soft accent */
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--pill-radius);
+    background: none;
+    color: var(--muted-text);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.filter-chip:hover:not(:disabled) {
+    background: none;
+    border-color: var(--text-color);
+    color: var(--text-color);
+}
+
+.filter-chip[aria-pressed="true"],
+.filter-chip[aria-pressed="true"]:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-ink);
+    color: var(--accent-ink);
+}
+
+.filter-chip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+
+/* a status colour, as on the status pickers */
+.filter-chip-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--dot);
+}
+
+.filter-chip-count {
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+.filter-chips-more,
+.filter-chips-clear { font-size: 0.9rem; }
+
+.filter-chips-more { display: none; }
+
+@media (max-width: 640px) {
+    .filter-chips-more { display: inline; }
+
+    /* a chip that is switched on stays visible even when folded away */
+    .filter-chips:not(.expanded) .filter-chip:nth-child(n + 6):not([aria-pressed="true"]) { display: none; }
+}

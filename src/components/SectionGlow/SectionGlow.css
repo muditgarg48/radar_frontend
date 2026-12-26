@@ -1,0 +1,61 @@
+/* glows sit on the bottom edge of the viewport; several targets line up side by side */
+.glow-edge {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    pointer-events: none;
+    /* page colour fades in behind the glows so text underneath never collides with the labels */
+    background: linear-gradient(to top, var(--background-color) 40%, rgba(255, 255, 229, 0));
+}
+
+.glow-edge:empty {
+    display: none;
+}
+
+.glow {
+    pointer-events: auto;
+    width: 280px;
+    height: 84px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 14px;
+    color: var(--text-color);
+    text-decoration: none;
+    /* the light (.glow-light) stays clear of the screen's bottom edge */
+    --glow-inset: 32px 80px 30px;
+    --glow-blur: 14px;
+    animation: glow-in 0.4s ease-out;
+}
+
+.glow-hint {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-text);
+}
+
+.glow-label {
+    font-weight: 400;
+}
+
+.glow-number {
+    font-family: var(--heading-font);
+    color: var(--accent-ink);
+}
+
+@keyframes glow-in {
+    from { opacity: 0; }
+}
+
+@media (max-width: 640px) {
+    .glow-edge { gap: 0; }
+    .glow { width: 50%; max-width: 220px; font-size: 0.9rem; }
+}

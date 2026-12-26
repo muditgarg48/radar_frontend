@@ -1,0 +1,89 @@
+/* clip, not hidden: keeps the sticky section headings working inside the panels.
+   The margin lets the edge glows fade out past the track instead of being cut. */
+.paths-track {
+    position: relative;
+    overflow: clip;
+    overflow-clip-margin: 64px;
+    scroll-margin-top: 56px;
+}
+
+/* room for the edge glow, so it never sits on top of the inputs */
+.has-analysis .paths-track-panel:first-child {
+    padding-right: 72px;
+}
+
+/* full height of the track, but the glow itself sticks to the viewport while scrolling */
+.paths-track-edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 56px;
+    pointer-events: none;
+}
+
+.paths-track-edge button {
+    position: sticky;
+    top: 56px;
+    width: 100%;
+    height: calc(100vh - 56px - 110px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: var(--accent-ink);
+    font-family: var(--heading-font);
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    background: none;
+    pointer-events: auto;
+    transition: opacity 0.3s ease, color 0.15s;
+}
+
+.paths-track-edge button span {
+    writing-mode: vertical-rl;
+}
+
+.paths-track-edge button:hover:not(:disabled),
+.paths-track-edge button:focus-visible {
+    background: none;
+    color: var(--text-color);
+}
+
+.view-analysis .paths-track-edge button {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 900px) {
+    .has-analysis .paths-track-panel:first-child { padding-right: 36px; }
+    .paths-track-edge { width: 30px; }
+    .paths-track-edge button { font-size: 0.85rem; }
+}
+
+.paths-track-rail {
+    display: flex;
+    align-items: flex-start;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.view-analysis .paths-track-rail {
+    transform: translateX(-100%);
+}
+
+.paths-track-panel {
+    flex: 0 0 100%;
+    min-width: 0;
+    max-height: 100000px;
+    transition: opacity 0.4s ease, max-height 0s;
+}
+
+/* the panel leaving fades as it slides, then folds away so the page is only as tall as what is shown */
+.paths-track-panel[inert] {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0.25;
+    transition: opacity 0.4s ease, max-height 0s 0.6s;
+}

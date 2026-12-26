@@ -1,0 +1,94 @@
+.story-indicators {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+}
+
+.story-indicator {
+    flex: 1 1 auto; /* segments size to their labels */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: var(--muted-text);
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.story-indicator:hover:not(:disabled) {
+    background: none;
+    color: var(--text-color);
+}
+
+.story-indicator.active {
+    color: var(--text-color);
+}
+
+.story-indicator-label {
+    white-space: nowrap;
+}
+
+/* track in the slide's colour, filled over the interval while active */
+.story-indicator-track {
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--story-color) 25%, transparent);
+    overflow: hidden;
+}
+
+.story-indicator-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--story-color);
+}
+
+.story-indicator.seen .story-indicator-fill {
+    width: 100%;
+}
+
+.story-indicator.active .story-indicator-fill {
+    animation: story-fill var(--story-interval) linear forwards;
+}
+
+@keyframes story-fill {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* every slide sits in the same grid cell, so the slot keeps the tallest slide's height */
+.story-slides {
+    display: grid;
+    overflow-x: clip; /* waiting slides sit 24px to the right */
+}
+
+.story-slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateX(24px);
+    visibility: hidden;
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+
+.story-slide.active {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+@media (max-width: 640px) {
+    /* labels get cramped: show the active one only */
+    .story-indicator-label { display: none; }
+    .story-indicator { flex: 1; min-width: 0; transition: flex-grow 0.3s ease; }
+    .story-indicator.active { flex-grow: 4; }
+    .story-indicator.active .story-indicator-label { display: block; }
+    .story-indicators { align-items: flex-start; }
+}

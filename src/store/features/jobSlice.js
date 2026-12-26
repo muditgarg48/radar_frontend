@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
+    jdDraft: "",           // what is typed in 1B; becomes jobDescription when the analysis runs
     jobDescription: null,
     jobTitle: null,
     jdKeywords: null,
@@ -18,38 +19,11 @@ const jobSlice = createSlice({
     name: 'job',
     initialState,
     reducers: {
+        setJDDraft: (state, action) => {
+            state.jdDraft = action.payload;
+        },
         setJobDescription: (state, action) => {
             state.jobDescription = action.payload;
-        },
-        setJobTitle: (state, action) => {
-            state.jobTitle = action.payload;
-        },
-        setJobKeywords: (state, action) => {
-            state.jdKeywords = action.payload;
-        },
-        setJobExperienceLevel: (state, action) => {
-            state.experienceLevel = action.payload;
-        },
-        setJobSalaryBracket: (state, action) => {
-            state.salaryBracket = action.payload;
-        },
-        setJobTeamName: (state, action) => {
-            state.teamName = action.payload;
-        },
-        setJobSponsorship: (state, action) => {
-            state.sponsorship = action.payload;
-        },
-        setJobLocation: (state, action) => {
-            state.location = action.payload;
-        },
-        setSpecialRequirements: (state, action) => {
-            state.specialRequirements = action.payload;
-        },
-        setJobBenefits: (state, action) => {
-            state.benefits = action.payload;
-        },
-        setJobKeyNotes: (state, action) => {
-            state.jdKeyNotes = action.payload;
         },
         setJobDetails: (state, action) => {
             const data = action.payload;
@@ -72,21 +46,14 @@ const jobSlice = createSlice({
                 console.log(data);
             }
         },
-        resetJobData: () => initialState
+        // clears the processed job; what the user typed stays
+        resetJobData: (state) => ({ ...initialState, jdDraft: state.jdDraft })
     }
 });
 
-export const { 
-    setJobDescription, 
-    setJobTitle, 
-    setJobKeywords, 
-    setJobExperienceLevel, 
-    setJobSalaryBracket, 
-    setJobTeamName, 
-    setJobSponsorship, 
-    setJobLocation, 
-    setJobBenefits, 
-    setJobKeyNotes,
+export const {
+    setJDDraft,
+    setJobDescription,
     setJobDetails,
     resetJobData } = jobSlice.actions;
 export default jobSlice.reducer;

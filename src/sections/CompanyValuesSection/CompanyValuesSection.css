@@ -1,9 +1,81 @@
-#company-values-redirect {
+#company-values-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
 }
 
-#company-values-redirect *{
-    text-decoration: none;
-    color: var(--button-text-color);
+#company-values-head h3 {
+    margin: 0;
+    font-family: var(--heading-font);
+    font-weight: 400;
+    font-size: 1.4rem;
+    text-wrap: balance;
+}
+
+#company-values-head a {
+    flex: none;
+    font-size: 0.9rem;
+}
+
+#company-values-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* each value: a big periwinkle number, then the name, what it means and how to show it */
+.company-value-item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 20px 0;
+}
+
+.company-value-item + .company-value-item {
+    border-top: 1px dashed var(--rule);
+}
+
+.company-value-number {
+    font-family: var(--heading-font);
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--button-color);
+}
+
+.company-value-name {
+    margin: 2px 0 6px;
+    font-family: var(--heading-font);
+    font-weight: 400;
+    font-size: 1.15rem;
+}
+
+.company-value-explanation {
+    margin: 0 0 12px;
+    max-width: 68ch;
+    text-wrap: pretty;
+}
+
+.company-value-item ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    max-width: 68ch;
+}
+
+.company-value-item ul li {
+    padding: 2px 0;
+}
+
+.company-value-item ul li::marker {
+    color: var(--accent-ink);
+}
+
+#company-values-failed {
+    color: var(--muted-text);
+}
+
+@media (max-width: 640px) {
+    .company-value-item { grid-template-columns: 40px minmax(0, 1fr); }
+    .company-value-number { font-size: 1.5rem; }
 }

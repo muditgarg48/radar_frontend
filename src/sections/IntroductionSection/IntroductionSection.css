@@ -1,66 +1,161 @@
+/* the hero fills the first screen; bottom room keeps the path glows off the content */
 #introduction-section {
-    width: 90vw;
-    min-height: 90vh;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-    justify-self: center;
+    justify-content: center;
+    padding: 56px 0 104px;
 }
 
-#website-title {
-    font-family: "Righteous", sans-serif;
-    font-size: 13vh;
-    font-weight: 800;
-    text-align: center;
+#intro-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
 }
 
 #website-subtitle {
-    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-text);
 }
 
-#server-status {
-    width: 100%;
-    justify-content: end;
-    text-align: end;
-    font-size: 90%;
-    opacity: 70%;
-    display: flex;
+/* the v1 wordmark, kept at billboard size */
+#website-title {
+    margin: 4px 0 24px;
+    font-family: var(--heading-font);
+    font-weight: 400;
+    font-size: clamp(5rem, 13vw, 10.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
 }
 
-#why-website {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-}
-
-.why-website-list{
-    padding: 2%;
+#website-description {
     margin: 0;
-    width: max-content;
+    max-width: 60ch;
+    font-size: 1.08rem;
+    text-wrap: pretty;
+}
+
+/* radar: aubergine rings on butter, periwinkle sweep */
+#intro-radar {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1;
+    justify-self: center;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-color);
+    background: repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 1px), var(--rule-strong) calc(25% - 1px) 25%);
+    overflow: hidden;
+}
+
+#intro-radar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(var(--rule-strong), var(--rule-strong)) center / 100% 1px no-repeat,
+        linear-gradient(var(--rule-strong), var(--rule-strong)) center / 1px 100% no-repeat;
+}
+
+#intro-radar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(158, 183, 229, 0.85), rgba(158, 183, 229, 0) 24%);
+    animation: radar-sweep 4.5s linear infinite;
+}
+
+@keyframes radar-sweep {
+    to { transform: rotate(360deg); }
+}
+
+.radar-blip {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--text-color);
+    opacity: 0.15;
+    z-index: 1;
+    animation: radar-blip 4.5s ease-out infinite;
+}
+
+@keyframes radar-blip {
+    0%, 100% { opacity: 0.15; box-shadow: 0 0 0 0 rgba(46, 31, 39, 0.3); }
+    8% { opacity: 1; box-shadow: 0 0 0 10px rgba(46, 31, 39, 0); }
+}
+
+/* chapter slides: a headline line, then the points; marker colour = chapter colour */
+.story-lead {
+    margin: 0 0 14px;
+    font-family: var(--heading-font);
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.story-points {
     list-style: none;
-    border-radius: var(--border-radius);
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
+    margin: 0;
+    padding: 0;
 }
 
-.why-website-list * {
-    color: var(--background-color);
+.story-points li {
+    position: relative;
+    max-width: 56ch;
+    padding: 8px 0 8px 28px;
+    border-top: 1px solid var(--rule);
+    font-size: 1.05rem;
 }
 
-.why-website-heading {
-    font-weight: lighter;
-    font-size: 115%;
+.story-points li::before {
+    content: attr(data-marker);
+    position: absolute;
+    left: 4px;
+    color: var(--chapter-color);
+    font-weight: 600;
 }
 
-#why-radar {
-    background-color: var(--success-color);
+#intro-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+    margin-top: 32px;
 }
 
-#why-not-chatgpt {
-    background-color: var(--soft-warning-color);
+/* clear cookies: its ↺ turns on hover (the shared .icon-action styles live in App.css) */
+#intro-footer button.icon-action:hover .icon-action-icon {
+    transform: rotate(-90deg);
 }
 
-#what-you-get {
-    background-color: var(--button-color);
+/* narrow: the radar stops being a second column and becomes the mark beside the wordmark */
+@media (max-width: 900px) {
+    #introduction-section { padding-top: 40px; }
+    #intro-hero {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "sub sub" "title radar" "story story" "footer footer";
+        gap: 0 16px;
+    }
+    #intro-copy { display: contents; }
+    #website-subtitle { grid-area: sub; }
+    #website-title { grid-area: title; margin-bottom: 20px; font-size: clamp(3.6rem, 17vw, 7rem); }
+    #intro-hero .story-carousel { grid-area: story; }
+    #intro-footer { grid-area: footer; }
+    #intro-radar { grid-area: radar; width: clamp(76px, 20vw, 150px); margin-bottom: 20px; }
+}
+
+@media (max-width: 640px) {
+    #website-subtitle { font-size: 0.68rem; letter-spacing: 0.1em; }
+    #website-description { font-size: 0.98rem; line-height: 1.55; }
+    .story-lead { font-size: 1.45rem; }
+    .story-points li { font-size: 0.98rem; }
+    #intro-footer { gap: 14px 28px; margin-top: 24px; }
+    #intro-footer .icon-action-icon { width: 36px; height: 36px; }
 }

@@ -1,0 +1,123 @@
+.draft-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+}
+
+/* copy: the round-icon action, turning green once it has done its job */
+.draft-copy .icon-action-icon {
+    width: 34px;
+    height: 34px;
+}
+
+.draft-copy.copied .icon-action-icon {
+    background-color: var(--success-soft);
+    color: var(--success-color);
+}
+
+/* the stage's gutters hold the tips' glow; keep the paper's shadow inside it */
+.draft .swipe-stage {
+    min-height: 320px;
+}
+
+.draft .swipe-stage-center {
+    padding: 4px 4px 28px;
+}
+
+/* a letter is taller than the screen: its glow and its open checklist stay in view while reading */
+.draft .swipe-stage-edge {
+    position: sticky;
+    top: 80px;
+    align-self: start;
+    height: min(420px, calc(100vh - 200px));
+}
+
+.draft .swipe-stage-panel-body {
+    position: sticky;
+    top: 70px;
+    align-self: flex-start;
+    height: auto;
+    max-height: calc(100vh - 170px);
+}
+
+/* a document, so it is drawn as paper */
+.draft-paper {
+    padding: 40px 48px;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px -14px rgba(46, 31, 39, 0.28);
+    line-height: 1.7;
+    text-wrap: pretty;
+    cursor: text;
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.draft-paper:focus {
+    outline: none;
+    border-color: var(--accent-ink);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 12px 32px -14px rgba(46, 31, 39, 0.28);
+}
+
+.draft-paper p {
+    margin: 0 0 1em;
+}
+
+.draft-paper > :last-child,
+.draft-paper > :last-child p:last-child {
+    margin-bottom: 0;
+}
+
+.draft-paper-busy {
+    display: grid;
+    gap: 12px;
+    cursor: progress;
+}
+
+.draft-hint {
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+}
+
+/* tips as a checklist: tick each one off as the draft gets fixed */
+.draft-tips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.draft-tips li + li {
+    margin-top: 12px;
+}
+
+.draft-tips label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: start;
+    line-height: 1.5;
+    cursor: pointer;
+    text-wrap: pretty;
+}
+
+.draft-tips input {
+    width: 16px;
+    height: 16px;
+    margin: 4px 0 0;
+    accent-color: var(--accent-ink);
+    cursor: pointer;
+}
+
+.draft-tips label:has(input:checked) span {
+    color: var(--muted-text);
+    text-decoration: line-through;
+}
+
+@media (max-width: 640px) {
+    .draft-paper { padding: 26px 20px; }
+}

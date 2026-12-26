@@ -1,0 +1,74 @@
+.draft-composer {
+    margin-bottom: 36px;
+}
+
+.draft-composer-label {
+    display: block;
+    font-family: var(--heading-font);
+    font-size: 1.1rem;
+}
+
+/* no box: the note is written on a line that lights up periwinkle while focused */
+.draft-composer textarea {
+    display: block;
+    padding: 10px 0 8px;
+    border: none;
+    border-bottom: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
+    font-size: 1.05rem;
+    resize: none;
+    field-sizing: content; /* grows with the note where supported; elsewhere rows=2 and scrolls */
+    min-height: calc(1lh + 18px);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.draft-composer textarea:focus {
+    border-bottom-color: var(--accent-ink);
+    box-shadow: 0 1px 0 var(--accent-ink);
+}
+
+.draft-composer textarea:disabled {
+    color: var(--muted-text);
+    cursor: not-allowed;
+}
+
+.draft-composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+}
+
+.draft-composer-footer .icon-action {
+    font-size: 1rem;
+}
+
+.draft-composer-footer .icon-action:disabled {
+    opacity: 1;
+    cursor: progress;
+}
+
+/* while writing, the pen rocks */
+.draft-composer-footer .busy .icon-action-icon {
+    animation: composer-write 0.9s ease-in-out infinite;
+}
+
+@keyframes composer-write {
+    50% { transform: rotate(-14deg) translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .draft-composer-footer .busy .icon-action-icon { animation: none; }
+}
+
+.draft-composer-error {
+    margin: 12px 0 0;
+    padding-left: 14px;
+    border-left: 2px solid var(--error-color);
+    color: var(--error-color);
+}

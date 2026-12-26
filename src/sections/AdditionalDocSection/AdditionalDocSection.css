@@ -1,5 +1,17 @@
-#additional-docs-section {
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
-    border-radius: var(--border-radius);
-    padding: 10px;
+/* a caution, marked by its rule (base styles: .section-note) */
+#additional-docs-warning {
+    margin-bottom: 24px;
+    border-left-color: var(--soft-warning-color);
+    text-wrap: pretty;
+}
+
+#additional-docs-warning strong {
+    font-weight: 500;
+    color: var(--warning-ink);
+}
+
+.doc-needs-resume {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--muted-text);
 }

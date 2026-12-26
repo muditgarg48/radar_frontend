@@ -1,94 +1,414 @@
-#history-section {
-    min-height: 30vh;
+/* `--status` (a status colour) arrives inline on status pickers and timeline steps */
+
+/* ---------- toolbar: search, filter and sort, right-aligned above the list ---------- */
+.tracker-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px 24px;
+    margin: 4px 0 16px;
 }
 
-.history-job-details {
+/* search: an underlined field with a magnifier, no box */
+/* the search itself is the shared .search-field; only its width is set here */
+.tracker-search { width: 246px; }
+
+/* status filter: the shared FilterChips, right-aligned under the search like the rest of the toolbar */
+.tracker-chips {
+    justify-content: flex-end;
+    margin: 0 0 16px;
+}
+
+/* sort and status use the shared Dropdown; only their sizes are set here */
+.tracker-pick { font-size: 0.92rem; }
+.tracker-status { font-size: 0.9rem; }
+
+/* ---------- the company icon: initial underneath, logo on top once it loads ---------- */
+.tracker-icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-family: var(--heading-font);
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    transition: transform 0.2s ease;
+}
+
+.tracker-icon-logo {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    max-width: 90vw;
-    border-radius: var(--border-radius);
-    padding: 15px;
-    color: var(--background-color);
-    max-height: 50vh;
-    overflow-y: auto;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+    background: var(--surface);
 }
 
-.history-job-details-header {
+/* ---------- the list: rows spaced apart, no rules between them ---------- */
+.tracker-list {
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+}
+
+.tracker-list:empty { display: none; }
+
+.tracker-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 20px;
+}
+
+/* the row itself opens the popup: icon, role, then company · resume · when */
+.tracker-open {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 2px;
+    align-items: center;
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--text-color);
+    font-weight: 400;
+    text-align: left;
+}
+
+.tracker-open .tracker-icon { grid-row: 1 / span 2; }
+
+.tracker-open:hover:not(:disabled) {
+    background: none;
+    color: var(--accent-ink);
+}
+
+.tracker-open:hover .tracker-icon { transform: scale(1.06); }
+
+.tracker-role {
+    align-self: end;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+}
+
+.tracker-meta {
+    grid-column: 2;
+    align-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+}
+
+.tracker-meta span + span::before {
+    content: "·";
+    margin: 0 8px;
+}
+
+/* ---------- empty and footer ---------- */
+.tracker-empty {
+    margin: 8px 0 0;
+    max-width: 52ch;
+    color: var(--muted-text);
+}
+
+.tracker-footer {
     display: flex;
     justify-content: space-between;
-}
-
-.history-job-details-within-header {
-    flex: 5;
-    display: flex;
     align-items: center;
+    gap: 16px;
+    margin-top: 16px;
 }
 
-.remove-history-job {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: var(--border-radius);
-    cursor: pointer;
+.tracker-count {
+    font-size: 0.88rem;
+    color: var(--muted-text);
 }
 
-.remove-history-job h3 {
+.tracker-footer .tracker-clear {
+    color: var(--muted-text);
+    font-size: 0.9rem;
+}
+
+.tracker-footer .tracker-clear:hover:not(:disabled) {
     color: var(--error-color);
 }
 
-.history-job-details-status {
-    flex: 1;
-    border-radius: var(--border-radius);
-    box-shadow: 1px 1px 3px 3px rgba(0, 0, 0, 0.1);
-    display:flex;
-    justify-content: center;
-    align-items: center;
-}
-.history-job-details-status * {
-   color: var(--background-color);
+/* ---------- the popup: a page-coloured sheet over a dimmed, blurred page ---------- */
+/* dialog.x outranks App.css's narrow-screen `.section > * { position: static }`, which turned this
+   modal absolute: it then sat at the top of the page, and focusing it scrolled the page there */
+dialog.tracker-dialog {
+    position: fixed;
 }
 
-.history-job-title {
-    font-size: 120%;
-    font-weight: bolder;
-}
-
-.history-job-team {
-    font-size: 110%;
-}
-
-.history-job-company {
-    font-size: 90%;
-    font-weight: lighter;
-}
-
-/* Timeline CSS Start */
-
-.hoplist-container {
-    max-width: 100%;
-}
-
-.hoplist-scroll-container {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.hoplist-icon {
-    z-index: 0;
-}
-
-/* Timeline CSS End */
-
-.history-job-details-subheader {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-}
-
-.history-job-details-keywords > ul {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
+.tracker-dialog {
+    width: min(720px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(86vh, 900px);
     padding: 0;
+    border: none;
+    border-radius: 24px;
+    background: var(--background-color);
+    color: var(--text-color);
+    box-shadow: 0 30px 80px -30px rgba(46, 31, 39, 0.5);
+    overflow: hidden;
+}
+
+.tracker-dialog[open] { animation: tracker-rise 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+.tracker-dialog::backdrop {
+    background: rgba(46, 31, 39, 0.3);
+    backdrop-filter: blur(4px);
+}
+
+@keyframes tracker-rise {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+/* a fixed height, so switching tabs never resizes the popup; only the open tab's content scrolls */
+.tracker-dialog { height: min(640px, 86vh); }
+
+.tracker-dialog-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 28px 32px 24px;
+}
+
+.tracker-tabs {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+/* tabs stay on one line, scrolling sideways on narrow screens */
+/* the site-wide list's 28px bottom margin stacked on the panel's padding; here the panel alone spaces it.
+   The negative left margin (= tab padding) lines the first label up with the content below. */
+.tracker-tabs .react-tabs__tab-list {
+    margin: 0 0 0 -14px;
+    scrollbar-width: none;
+}
+
+/* the 6px left gutter (pulled back by the margin) keeps the status dots' rings from being clipped */
+.tracker-tabs .react-tabs__tab-panel--selected {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-left: -6px;
+    padding: 16px 4px 8px 6px;
+    scrollbar-width: thin;
+}
+
+.tracker-dialog-foot {
+    padding-top: 16px;
+}
+
+.tracker-dialog-head {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+}
+
+.tracker-dialog-head h3 {
     margin: 0;
+    font-family: var(--heading-font);
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.tracker-dialog-head p {
+    margin: 2px 0 0;
+    color: var(--muted-text);
+}
+
+.tracker-dialog-close {
+    align-self: start;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted-text);
+    font-size: 1rem;
+}
+
+.tracker-dialog-close:hover:not(:disabled) {
+    background: var(--accent-soft);
+    color: var(--text-color);
+}
+
+/* current status (changeable here too) beside the history that led to it */
+.tracker-dialog-status {
+    display: grid;
+    grid-template-columns: minmax(160px, auto) minmax(0, 1fr);
+    gap: 16px 48px;
+    margin: 0 0 28px;
+}
+
+.tracker-dialog-status .fact-label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* a vertical stepper: oldest first, each dot joined to the next by a line */
+.tracker-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tracker-timeline li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    padding: 0 0 14px 24px;
+    font-size: 0.92rem;
+}
+
+.tracker-timeline li:last-child { padding-bottom: 0; }
+
+.tracker-timeline li::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: 0.45em;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--status);
+}
+
+/* the line down to the next step */
+.tracker-timeline li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: calc(0.45em + 13px);
+    bottom: 4px;
+    width: 1.5px;
+    border-radius: 1px;
+    background: var(--rule-strong);
+}
+
+/* where it stands now: a ringed dot */
+.tracker-timeline li.latest::before {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--status) 18%, transparent);
+}
+
+.tracker-timeline-status {
+    color: var(--status);
+    font-weight: 500;
+}
+
+/* the time toggles between "3 hours ago" and the exact date */
+.tracker-time {
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: var(--muted-text);
+    font-size: 0.82rem;
+    font-weight: 400;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+.tracker-time:hover:not(:disabled) {
+    background: none;
+    color: var(--text-color);
+}
+
+.tracker-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px 24px;
+    margin-bottom: 20px;
+}
+
+.tracker-facts:empty { display: none; }
+
+.tracker-words {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    margin: 0;
+    padding: 6px 0;
+}
+
+.tracker-bullets + .tracker-bullets {
+    margin-top: 18px;
+}
+
+.tracker-bullets ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
+}
+
+.tracker-bullets li {
+    padding: 2px 0;
+    text-wrap: pretty;
+}
+
+.tracker-jd {
+    max-width: 75ch;
+    white-space: pre-wrap;
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.tracker-dialog .tracker-delete {
+    color: var(--error-color);
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+    /* search on its own full-width line, sort under it on the right; chips start from the left */
+    .tracker-toolbar { gap: 4px 12px; }
+    .tracker-chips { justify-content: flex-start; }
+    .tracker-search { flex: 1 1 100%; width: auto; }
+    .tracker-pick { font-size: 0.86rem; gap: 4px; }
+
+    /* status drops under the role, in line with the text */
+    .tracker-item { grid-template-columns: minmax(0, 1fr); }
+    .tracker-open { padding-bottom: 2px; column-gap: 12px; grid-template-columns: 40px minmax(0, 1fr); }
+    .tracker-icon { width: 40px; height: 40px; font-size: 1rem; }
+    .tracker-item .tracker-status { justify-self: start; margin: 0 0 10px 52px; }
+
+    /* the popup becomes a bottom sheet */
+    .tracker-dialog {
+        width: 100%; /* not 100vw: that includes the scrollbar and overflows */
+        max-height: 90vh;
+        margin: auto 0 0;
+        border-radius: 24px 24px 0 0;
+    }
+    .tracker-dialog-body { padding: 24px 20px 28px; }
+    .tracker-dialog-head { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; }
+    .tracker-dialog-head h3 { font-size: 1.2rem; }
+    .tracker-dialog-status { grid-template-columns: 1fr; }
+    .tracker-tabs .react-tabs__tab-list { margin-left: -7px; }
+    .tracker-tabs .react-tabs__tab { padding-inline: 7px; font-size: 0.9rem; }
+    .tracker-words { grid-template-columns: 1fr; row-gap: 2px; }
 }

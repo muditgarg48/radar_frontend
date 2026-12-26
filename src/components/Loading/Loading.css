@@ -1,6 +1,40 @@
 .loading {
     display: flex;
-    justify-content: center;
     align-items: center;
-    flex-direction: column;
+    gap: 16px;
+    padding: 28px 0;
+}
+
+.loading-radar {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-color);
+    background: repeating-radial-gradient(circle closest-side, transparent 0 calc(33% - 1px), var(--rule-strong) calc(33% - 1px) 33%);
+    overflow: hidden;
+}
+
+.loading-radar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--button-color), rgba(158, 183, 229, 0) 30%);
+    animation: loading-sweep 1.4s linear infinite;
+}
+
+@keyframes loading-sweep {
+    to { transform: rotate(360deg); }
+}
+
+.loading p {
+    margin: 0;
+    color: var(--muted-text);
+}
+
+/* reduced motion stops the sweep: show a still, evenly tinted dial instead of a frozen wedge */
+@media (prefers-reduced-motion: reduce) {
+    .loading-radar::after { background: rgba(158, 183, 229, 0.5); }
 }
