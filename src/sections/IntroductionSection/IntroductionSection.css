@@ -39,56 +39,11 @@
     text-wrap: pretty;
 }
 
-/* radar: aubergine rings on butter, periwinkle sweep */
+/* the radar itself (.radar) lives in App.css; it recurs in the page headers */
 #intro-radar {
-    position: relative;
     width: 100%;
     max-width: 400px;
-    aspect-ratio: 1;
     justify-self: center;
-    border-radius: 50%;
-    border: 1.5px solid var(--text-color);
-    background: repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 1px), var(--rule-strong) calc(25% - 1px) 25%);
-    overflow: hidden;
-}
-
-#intro-radar::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(var(--rule-strong), var(--rule-strong)) center / 100% 1px no-repeat,
-        linear-gradient(var(--rule-strong), var(--rule-strong)) center / 1px 100% no-repeat;
-}
-
-#intro-radar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, rgba(158, 183, 229, 0.85), rgba(158, 183, 229, 0) 24%);
-    animation: radar-sweep 4.5s linear infinite;
-}
-
-@keyframes radar-sweep {
-    to { transform: rotate(360deg); }
-}
-
-.radar-blip {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    margin: -5px 0 0 -5px;
-    border-radius: 50%;
-    background: var(--text-color);
-    opacity: 0.15;
-    z-index: 1;
-    animation: radar-blip 4.5s ease-out infinite;
-}
-
-@keyframes radar-blip {
-    0%, 100% { opacity: 0.15; box-shadow: 0 0 0 0 rgba(46, 31, 39, 0.3); }
-    8% { opacity: 1; box-shadow: 0 0 0 10px rgba(46, 31, 39, 0); }
 }
 
 /* chapter slides: a headline line, then the points; marker colour = chapter colour */

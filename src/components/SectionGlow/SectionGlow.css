@@ -57,5 +57,7 @@
 
 @media (max-width: 640px) {
     .glow-edge { gap: 0; }
-    .glow { width: 50%; max-width: 220px; font-size: 0.9rem; }
+    /* up to three glows share the row equally */
+    .glow { flex: 1 1 0; width: auto; min-width: 0; max-width: 220px; font-size: 0.9rem; --glow-inset: 32px 24px 30px; }
+    .glow-hint { font-size: 0.6rem; letter-spacing: 0.1em; }
 }

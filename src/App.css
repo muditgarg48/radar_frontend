@@ -393,6 +393,107 @@ textarea::placeholder, input::placeholder {
     color: var(--muted-text);
 }
 
+/* radar: aubergine rings on butter, periwinkle sweep; the hero's mark, repeated in each page header */
+.radar {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-color);
+    background: repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 1px), var(--rule-strong) calc(25% - 1px) 25%);
+    overflow: hidden;
+}
+
+.radar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(var(--rule-strong), var(--rule-strong)) center / 100% 1px no-repeat,
+        linear-gradient(var(--rule-strong), var(--rule-strong)) center / 1px 100% no-repeat;
+}
+
+.radar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(158, 183, 229, 0.85), rgba(158, 183, 229, 0) 24%);
+    animation: radar-sweep 4.5s linear infinite;
+}
+
+@keyframes radar-sweep {
+    to { transform: rotate(360deg); }
+}
+
+.radar-blip {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--text-color);
+    opacity: 0.15;
+    z-index: 1;
+    animation: radar-blip 4.5s ease-out infinite;
+}
+
+@keyframes radar-blip {
+    0%, 100% { opacity: 0.15; box-shadow: 0 0 0 0 rgba(46, 31, 39, 0.3); }
+    8% { opacity: 1; box-shadow: 0 0 0 10px rgba(46, 31, 39, 0); }
+}
+
+/* a tab's own page (tracker, portals): one column under a page header instead of the index column */
+.section.section-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 88px;
+}
+
+.section-page > * {
+    grid-column: 1;
+}
+
+/* page header: eyebrow, big title and description, with the radar beside them */
+.page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "eyebrow radar" "title radar" "description radar";
+    gap: 0 48px;
+    align-items: end;
+    margin-bottom: 48px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.page-eyebrow {
+    grid-area: eyebrow;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-text);
+}
+
+.page-title {
+    grid-area: title;
+    margin: 4px 0 20px;
+    font-family: var(--heading-font);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    text-wrap: balance;
+}
+
+.page-header .section-description {
+    grid-area: description;
+    margin: 0;
+}
+
+.page-header .radar {
+    grid-area: radar;
+    align-self: center;
+    width: clamp(72px, 14vw, 168px);
+}
+
 .section-description {
     margin: 0 0 24px;
     max-width: 68ch;
@@ -596,6 +697,15 @@ textarea::placeholder, input::placeholder {
     .section-heading::before { display: inline; margin: 0 10px 0 0; font-size: inherit; }
     .section-heading[data-note]::after { display: inline-block; margin: 0 0 0 10px; vertical-align: 0.3em; }
     .section { padding: 40px 0 48px; }
+    .section.section-page { padding-top: 72px; }
+    /* title and radar share the top rows; the description runs full width under them */
+    .page-header {
+        grid-template-areas: "eyebrow radar" "title radar" "description description";
+        gap: 0 20px;
+        margin-bottom: 32px;
+        padding-bottom: 28px;
+    }
+    .page-title { margin-bottom: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

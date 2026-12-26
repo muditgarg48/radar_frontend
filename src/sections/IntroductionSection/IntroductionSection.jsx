@@ -109,7 +109,7 @@ export default function IntroductionSection() {
                         </a>
                     </div>
                 </div>
-                <div id="intro-radar" aria-hidden="true">
+                <div id="intro-radar" className="radar" aria-hidden="true">
                     <span className="radar-blip" style={{top: "28%", left: "62%"}}/>
                     <span className="radar-blip" style={{top: "64%", left: "30%", animationDelay: "1.5s"}}/>
                     <span className="radar-blip" style={{top: "72%", left: "70%", animationDelay: "3s"}}/>

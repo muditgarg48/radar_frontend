@@ -8,7 +8,7 @@ import InfoChip from "../../components/InfoChip/InfoChip.jsx";
 import CompanyLogo from "../../components/CompanyLogo/CompanyLogo.jsx";
 import Dropdown from "../../components/Dropdown/Dropdown.jsx";
 import FilterChips from "../../components/FilterChips/FilterChips.jsx";
-import SectionHeading from "../../components/SectionHeading/SectionHeading.jsx";
+import PageHeader from "../../components/PageHeader/PageHeader.jsx";
 
 // derived from the RaDAR palette; used as text and dot colours on the page background
 const statusOptions = [
@@ -233,11 +233,10 @@ export default function HistorySection() {
     const listBy = (setter) => (eventOrValue) => { setter(eventOrValue?.target?.value ?? eventOrValue); setShown(PAGE); };
 
     return (
-        <section id="history-section" className="section">
-            <SectionHeading sectionId="history-section">Track applications</SectionHeading>
-            <p className="section-description">
+        <section id="history-section" className="section section-page">
+            <PageHeader eyebrow="Tracker" title="Track applications">
                 This section will help you keep track of all the job applications you have processed through RaDAR, helping you maintain a clear understanding of your job search journey.
-            </p>
+            </PageHeader>
 
             {history.length === 0 ? (
                 <p className="tracker-empty">

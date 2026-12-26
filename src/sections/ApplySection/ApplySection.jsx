@@ -7,7 +7,7 @@ import ErrorLogo from "../../components/ErrorLogo/ErrorLogo.jsx";
 import NotFoundLogo from "../../components/NotFoundLogo/NotFoundLogo.jsx";
 import { statusInitialising } from "../../store/features/sessionSlice.js";
 import serverOnline from "../../tools/serverOnline";
-import SectionHeading from "../../components/SectionHeading/SectionHeading.jsx";
+import PageHeader from "../../components/PageHeader/PageHeader.jsx";
 import FilterChips from "../../components/FilterChips/FilterChips.jsx";
 
 export default function ApplySection() {
@@ -86,11 +86,10 @@ export default function ApplySection() {
 
 
     return (     
-        <section id="apply-section" className="section">
-            <SectionHeading sectionId="apply-section">Apply at the source</SectionHeading>
-            <p className="section-description">
+        <section id="apply-section" className="section section-page">
+            <PageHeader eyebrow="Job portals" title="Apply at the source">
                 In today's hyper-competitive job market, timing is critical. By the time roles appear on mainstream platforms like LinkedIn or Glassdoor, they often receive hundreds of applications within hours. To help you stay ahead, this section provides direct links to company career portals, allowing you to apply before positions are widely advertised.
-            </p>
+            </PageHeader>
             <div className="section-note">
                 <div className="section-subsection-heading">NOTE</div>
                 <em>
