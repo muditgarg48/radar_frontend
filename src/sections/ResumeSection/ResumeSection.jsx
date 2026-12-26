@@ -4,6 +4,7 @@ import { setResumeName, setResumeText, setResumeUrl, setResumeSummary, setResume
 import { setLoadingSummary, setLoadingResumeImprovements } from "../../store/features/sessionSlice.js";
 import "./ResumeSection.css";
 import serverOnline from '../../tools/serverOnline';
+import { aiFetch } from '../../tools/aiSettings.js';
 import Loading from '../../components/Loading/Loading.jsx';
 import FileRow from '../../components/FileRow/FileRow.jsx';
 import SectionHeading from '../../components/SectionHeading/SectionHeading.jsx';
@@ -43,7 +44,7 @@ export default function ResumeSection() {
         dispatch(setLoadingSummary(true));
         const formData = new FormData();
         formData.append('resume', resumeText);
-        const response = await fetch(deployment+"/summarize-resume", {
+        const response = await aiFetch("/summarize-resume", {
             method: "POST",
             body: formData,
         });
@@ -59,7 +60,7 @@ export default function ResumeSection() {
         dispatch(setLoadingResumeImprovements(true));
         const formData = new FormData();
         formData.append('resume', resumeText);
-        const response = await fetch(deployment+"/improve-resume", {
+        const response = await aiFetch("/improve-resume", {
             method: "POST",
             body: formData,
         });

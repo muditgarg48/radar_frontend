@@ -1,8 +1,6 @@
-import store from "../store/store.js";
+import { aiFetch } from "./aiSettings.js";
 
 export default async function cachedRetriever(cacheKey, dataKey, endpoint, payload=null) {
-
-    const deployment = store.getState().session.deployment;
 
     let cache = JSON.parse(localStorage.getItem(cacheKey));
     // if cache is not null, check for our data using dataKey
@@ -24,7 +22,7 @@ export default async function cachedRetriever(cacheKey, dataKey, endpoint, paylo
         localStorage.setItem(cacheKey, JSON.stringify(cache));
     }
     // update the cache using newly fetched data since we haven't returned till now
-    const response = await fetch(deployment + endpoint, payload);
+    const response = await aiFetch(endpoint, payload);
     if (response.ok) {
         const data = await response.json();
         cache[dataKey] = data;

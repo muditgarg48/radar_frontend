@@ -8,13 +8,14 @@ import { resetAllAdditionalDocs } from "../../store/features/additionalDocsSlice
 
 import './AnalyseSection.css';
 import serverOnline from "../../tools/serverOnline.jsx";
+import { aiFetch } from "../../tools/aiSettings.js";
 
 // The trigger of step 1: what 1A and 1B hold, wired into the one action that analyses them together.
 // 1B is needed; 1A is optional and adds the match score.
 export default function AnalyseSection() {
 
     const dispatch = useDispatch();
-    const { deployment, applicationHistory, processingJobDescription, serverStatus } = useSelector((state) => state.session);
+    const { applicationHistory, processingJobDescription, serverStatus } = useSelector((state) => state.session);
     const { resumeName, resumeText } = useSelector((state) => state.resume);
     const { jdDraft, jobDescription } = useSelector((state) => state.job);
 
@@ -48,14 +49,15 @@ export default function AnalyseSection() {
         dispatch(resetAllAdditionalDocs());
         dispatch(setJobDescription(jd));
 
-        const response = await fetch(deployment + "/process-job-description", {
+        const response = await aiFetch("/process-job-description", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ "jd": jd }),
         }).catch(() => null);
 
         if (!response?.ok) {
-            alert("Failed to process the job description. Please try again.");
+            const { error } = await response?.json().catch(() => ({})) ?? {};
+            alert(error ?? "Failed to process the job description. Please try again.");
             dispatch(resetJobData());
             dispatch(setProcessingJobDescription(false));
             dispatch(setPathsView("inputs"));
@@ -75,7 +77,7 @@ export default function AnalyseSection() {
             formData.append('jd', jd);
             formData.append('company', result.company);
             formData.append('position', result.title);
-            const scored = await fetch(deployment + "/get-resume-alignment-score", { method: "POST", body: formData }).catch(() => null);
+            const scored = await aiFetch("/get-resume-alignment-score", { method: "POST", body: formData }).catch(() => null);
             if (scored?.ok) dispatch(setResumeAlignmentScore((await scored.json()).alignment_score));
         }
 

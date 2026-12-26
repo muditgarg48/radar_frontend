@@ -1,0 +1,642 @@
+/* ---------- the sheet: page-coloured, rounded on its inner edge, over a dimmed, blurred page (as the tracker popup) ---------- */
+#settings-panel {
+    margin: 0 0 0 auto;
+    width: min(460px, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: none;
+    border-radius: 24px 0 0 24px;
+    background: var(--background-color);
+    color: var(--text-color);
+    box-shadow: -30px 0 80px -30px rgba(46, 31, 39, 0.5);
+    overflow: hidden;
+}
+
+#settings-panel[open] {
+    animation: settings-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+#settings-panel::backdrop {
+    background: rgba(46, 31, 39, 0.3);
+    backdrop-filter: blur(4px);
+}
+
+body:has(#settings-panel[open]) {
+    overflow: hidden;
+}
+
+@keyframes settings-in {
+    from { transform: translateX(40px); opacity: 0; }
+}
+
+/* only the body scrolls; the footer stays put */
+#settings-panel form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.settings-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 28px 32px 24px;
+    scrollbar-width: thin;
+}
+
+/* ---------- header ---------- */
+.settings-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.settings-header .fact-label {
+    margin: 0 0 6px;
+}
+
+.settings-header h2 {
+    margin: 0;
+    font-family: var(--heading-font);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.settings-lede {
+    margin: 8px 0 0;
+    color: var(--muted-text);
+    font-size: 0.95rem;
+}
+
+.settings-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted-text);
+    font-size: 1rem;
+}
+
+.settings-close:hover:not(:disabled) {
+    background: var(--accent-soft);
+    color: var(--text-color);
+}
+
+/* ---------- provider rows: disc, name over a muted line, rules between ---------- */
+.settings-group {
+    margin-top: 22px;
+}
+
+.settings-group h3 {
+    margin: 0 0 4px;
+}
+
+.settings-provider {
+    border-bottom: 1px solid var(--rule);
+}
+
+.settings-provider:last-child {
+    border-bottom: none;
+}
+
+.settings-option {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    margin: 0 -12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.settings-option:hover {
+    background: rgba(46, 31, 39, 0.04);
+}
+
+.settings-option:has(input:focus-visible) {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: -2px;
+}
+
+.settings-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(46, 31, 39, 0.06);
+    color: var(--muted-text);
+    font-family: var(--heading-font);
+    font-size: 0.95rem;
+    letter-spacing: -0.02em;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.settings-name {
+    display: flex;
+    flex-direction: column;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.settings-name small {
+    color: var(--muted-text);
+    font-size: 0.8rem;
+    font-weight: 300;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* a provider's own logo; the hairline keeps white logos from melting into the page */
+.settings-logo {
+    object-fit: cover;
+    background: var(--surface);
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+}
+
+/* the chosen row: its disc gains an accent ring, set off from the logo by a sliver of page */
+.settings-provider.chosen .settings-mark {
+    box-shadow: 0 0 0 3px var(--background-color), 0 0 0 5px var(--accent-ink);
+}
+
+/* a monogram disc also fills with the accent */
+.settings-provider.chosen span.settings-mark {
+    background: var(--button-color);
+    color: var(--button-text-color);
+}
+
+.settings-inuse {
+    padding: 1px 10px;
+    border-radius: var(--pill-radius);
+    background: var(--success-soft);
+    color: var(--success-color);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* ---------- connection status: a blip like the radar's, amber while looking ---------- */
+.settings-blip,
+.settings-status::before {
+    --blip: var(--soft-warning-color);
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--blip);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--blip) 18%, transparent);
+}
+
+.settings-blip.ok, .settings-status.ok::before { --blip: var(--success-color); }
+.settings-blip.error, .settings-status.error::before { --blip: var(--error-color); }
+.settings-blip.loading, .settings-status.loading::before { animation: settings-pulse 1.2s ease-in-out infinite; }
+
+@keyframes settings-pulse {
+    50% { opacity: 0.35; }
+}
+
+/* ---------- the chosen provider's fields, opened under its row ---------- */
+.settings-connection {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-left: 54px; /* lines up with the name, past the disc */
+    padding: 6px 0 22px;
+    animation: settings-open 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes settings-open {
+    from { opacity: 0; transform: translateY(-6px); }
+}
+
+.settings-field .fact-label {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.settings-optional {
+    font-weight: 400;
+    letter-spacing: 0.06em;
+}
+
+/* a field is an underline that turns accent on focus (as the tracker search) */
+.settings-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--rule-strong);
+    transition: border-color 0.15s;
+}
+
+.settings-line:focus-within {
+    border-color: var(--accent-ink);
+}
+
+/* [type] and :focus outrank App.css's boxed input[type="text"] */
+.settings-line input[type],
+.settings-line input[type]:focus {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+    font-size: 0.95rem;
+}
+
+.settings-line input::placeholder {
+    color: var(--muted-text);
+}
+
+.settings-line {
+    position: relative; /* anchors the model list */
+}
+
+/* what the field is for; muted while empty, accent once filled */
+.settings-icon {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: var(--muted-text);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.15s;
+}
+
+.settings-line:has(input:not(:placeholder-shown)) .settings-icon,
+.settings-line:focus-within .settings-icon {
+    stroke: var(--accent-ink);
+}
+
+/* the key's promise as a badge, not a sentence */
+.settings-secure {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px 2px 7px;
+    border-radius: var(--pill-radius);
+    background: var(--success-soft);
+    color: var(--success-color);
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: help;
+}
+
+.settings-secure-icon {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+/* how many models the endpoint offered */
+.settings-count {
+    flex: none;
+    min-width: 22px;
+    padding: 0 7px;
+    border-radius: var(--pill-radius);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.settings-icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted-text);
+}
+
+.settings-icon-button:hover:not(:disabled) {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+}
+
+.settings-icon-button:disabled {
+    opacity: 1; /* stays readable while it spins */
+}
+
+.settings-reload-icon {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.settings-icon-button.spinning {
+    color: var(--soft-warning-color);
+}
+
+.settings-icon-button.spinning .settings-reload-icon {
+    animation: settings-spin 0.9s linear infinite;
+}
+
+@keyframes settings-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- the model list: the site's dropdown sheet, searchable ---------- */
+.model-picker-chevron {
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.settings-icon-button[aria-expanded="true"] .model-picker-chevron {
+    transform: translateY(1px) rotate(225deg);
+}
+
+.model-picker-menu {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    left: -12px;
+    right: -12px;
+    max-height: 264px;
+    overflow-y: auto;
+    scroll-margin-bottom: 16px; /* clear of the footer when scrolled into view */
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: 16px;
+    background: var(--background-color);
+    box-shadow:
+        0 0 0 1px rgba(46, 31, 39, 0.06),
+        0 18px 40px -16px rgba(46, 31, 39, 0.35);
+    scrollbar-width: thin;
+    animation: dropdown-in 0.16s ease-out;
+}
+
+.model-picker-menu li[role="option"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.model-picker-menu li.active {
+    background: var(--accent-soft);
+}
+
+.model-picker-menu li[aria-selected="true"] {
+    font-weight: 500;
+}
+
+.model-picker-menu li[aria-selected="true"]::after {
+    content: "✓";
+    color: var(--accent-ink);
+}
+
+.model-picker-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.model-picker-vendor {
+    color: var(--muted-text);
+    font-weight: 300;
+}
+
+.model-picker-empty {
+    padding: 8px 12px;
+    color: var(--muted-text);
+    font-size: 0.85rem;
+}
+
+.settings-hint {
+    margin: 6px 0 0;
+    color: var(--muted-text);
+    font-size: 0.8rem;
+}
+
+.settings-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: -4px 0 0;
+    font-size: 0.88rem;
+    text-wrap: pretty;
+}
+
+/* on the first line, however long the message runs */
+.settings-status::before {
+    content: "";
+    margin-top: 0.55em;
+}
+
+.settings-status.error {
+    color: var(--error-color);
+}
+
+/* ---------- local setup: a stepper, each step's command ready to copy ---------- */
+.settings-help .fact-label {
+    margin: 4px 0 12px;
+}
+
+.settings-steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+}
+
+.settings-steps li {
+    position: relative;
+    padding: 0 0 16px 30px;
+    counter-increment: step;
+    font-size: 0.9rem;
+}
+
+/* the numbered dot */
+.settings-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+/* the line down to the next step */
+.settings-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 9.5px;
+    top: 25px;
+    bottom: 4px;
+    width: 1.5px;
+    border-radius: 1px;
+    background: var(--rule-strong);
+}
+
+.settings-command {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 6px 6px 6px 12px;
+    border-radius: 10px;
+    background: rgba(46, 31, 39, 0.05);
+}
+
+.settings-command code,
+.settings-hint code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.8rem;
+}
+
+.settings-command code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+}
+
+.settings-copy {
+    flex: none;
+    padding: 2px 10px;
+    border-radius: 8px;
+    background: none;
+    color: var(--accent-ink);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.settings-copy:hover:not(:disabled) {
+    background: var(--accent-soft);
+}
+
+.settings-hint code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(46, 31, 39, 0.06);
+    word-break: break-all;
+}
+
+/* ---------- footer ---------- */
+.settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 32px 22px;
+    border-top: 1px solid var(--rule);
+}
+
+/* a quiet way out: text, not a second button competing with the main one */
+.settings-cancel {
+    padding: 10px 14px;
+    margin-left: -14px;
+    border: none;
+    background: none;
+    color: var(--muted-text);
+}
+
+.settings-cancel:hover:not(:disabled) {
+    background: rgba(46, 31, 39, 0.05);
+    color: var(--text-color);
+}
+
+/* the one action: a pill that carries the provider's logo */
+.settings-submit {
+    min-height: 44px;
+    padding: 8px 22px;
+    border-radius: var(--pill-radius);
+    font-weight: 500;
+    box-shadow: 0 8px 20px -10px rgba(62, 94, 158, 0.6);
+}
+
+.settings-submit-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+    font-family: var(--heading-font);
+    font-size: 0.62rem;
+}
+
+/* nothing to save: a settled confirmation rather than a greyed-out button */
+.settings-submit.done:disabled {
+    background: var(--success-soft);
+    color: var(--success-color);
+    box-shadow: none;
+    opacity: 1;
+    cursor: default;
+}
+
+/* something's missing: the button names it, drawn as an empty outline still to be filled */
+.settings-submit.missing:disabled {
+    background: none;
+    border: 1px dashed var(--rule-strong);
+    color: var(--muted-text);
+    box-shadow: none;
+    opacity: 1;
+}
+
+@media (max-width: 520px) {
+    #settings-panel { border-radius: 0; }
+    .settings-body { padding: 24px 20px 20px; }
+    .settings-footer { padding: 12px 20px 18px; }
+    .settings-submit { flex: 1; }
+    .settings-connection { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #settings-panel[open], .settings-connection { animation: none; }
+    .settings-blip.loading, .settings-status.loading::before { animation: none; }
+}

@@ -5,6 +5,7 @@ import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import { setResumeAlignmentScore } from "../../store/features/resumeSlice.js";
 import { analysisId } from "../../tools/sections.js";
 import clean from "../../tools/clean.js";
+import { aiFetch } from "../../tools/aiSettings.js";
 import './AnalysisSection.css';
 import PathFlow from "../../components/PathFlow/PathFlow.jsx";
 import CompanyLogo from "../../components/CompanyLogo/CompanyLogo.jsx";
@@ -63,7 +64,7 @@ function AnalysisLoading() {
 export default function AnalysisSection() {
 
     const dispatch = useDispatch();
-    const { deployment, processingJobDescription } = useSelector((state) => state.session);
+    const { processingJobDescription } = useSelector((state) => state.session);
     const { resumeText, resumeAlignmentScore } = useSelector((state) => state.resume);
     const { jobDescription, jobTitle, teamName, location, salaryBracket, experienceLevel, sponsorship, specialRequirements } = useSelector((state) => state.job);
     const { companyName } = useSelector((state) => state.company);
@@ -78,7 +79,7 @@ export default function AnalysisSection() {
         formData.append('jd', jobDescription);
         formData.append('company', companyName);
         formData.append('position', jobTitle);
-        const response = await fetch(deployment+"/get-resume-alignment-score", {
+        const response = await aiFetch("/get-resume-alignment-score", {
             method: "POST",
             body: formData,
         });
